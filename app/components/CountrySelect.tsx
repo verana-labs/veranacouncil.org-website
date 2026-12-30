@@ -9,12 +9,14 @@ import { COUNTRIES, flagEmoji } from "@/app/lib/countries";
  * input named `name` (so the form submits the code, not the display label).
  */
 export default function CountrySelect({
+  id,
   name,
   required,
   defaultValue,
   placeholder = "Search countries…",
   onChange,
 }: {
+  id?: string;
   name: string;
   required?: boolean;
   defaultValue?: string;
@@ -33,6 +35,7 @@ export default function CountrySelect({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
 
   const matches = useMemo(() => {
@@ -52,6 +55,20 @@ export default function CountrySelect({
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
   }, []);
+
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(
+      code || (!required && !query.trim()) ? "" : "Choose a country from the list.",
+    );
+  }, [code, query, required]);
+
+  function selectTyped() {
+    const typed = query.trim().toLowerCase();
+    const exact = COUNTRIES.find(
+      (c) => c.name.toLowerCase() === typed || c.code.toLowerCase() === typed,
+    );
+    if (!code && exact) select(exact);
+  }
 
   function select(c: { code: string; name: string }) {
     setCode(c.code);
@@ -86,7 +103,7 @@ export default function CountrySelect({
   return (
     <div ref={rootRef} className="relative">
       {/* Submitted value: the 2-letter code. */}
-      <input type="hidden" name={name} value={code} required={required} />
+      <input type="hidden" name={name} value={code} />
       <div className="relative">
         {flag && (
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-base">
@@ -94,6 +111,8 @@ export default function CountrySelect({
           </span>
         )}
         <input
+          ref={inputRef}
+          id={id}
           type="text"
           role="combobox"
           aria-expanded={open}
@@ -110,6 +129,7 @@ export default function CountrySelect({
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
+          onBlur={selectTyped}
           className="field w-full"
           // Inline style: .form-field input's padding outranks a pl-* utility,
           // which left the flag sitting on top of the text.
@@ -121,7 +141,7 @@ export default function CountrySelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded border border-rule bg-elevated py-1 text-sm shadow-lg"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto border border-rule bg-elevated py-1 text-sm shadow-lg"
         >
           {matches.length === 0 ? (
             <li className="px-3 py-2 text-muted">No match</li>

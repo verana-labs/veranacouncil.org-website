@@ -40,7 +40,7 @@ export default async function AdminWorkingGroupsPage() {
           </>
         }
       />
-      <Section bordered={false}>
+      <Section>
         <WorkingGroupsAdmin
           groups={groups.map((g) => ({
             id: g.id,

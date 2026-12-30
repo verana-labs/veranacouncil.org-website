@@ -26,7 +26,7 @@ export default function JoinControls({
   if (!signedIn) {
     return (
       <p className="text-sm text-muted">
-        <a href="/login" className="text-indigo hover:underline">Sign in</a> to
+        <a href="/login" className="link">Sign in</a> to
         participate. {lockReason}
       </p>
     );
@@ -46,7 +46,7 @@ export default function JoinControls({
     <div>
       {joined ? (
         <div className="flex flex-wrap items-center gap-4">
-          <span className="badge badge-indigo">You're a participant</span>
+          <span className="badge badge-accent">You're a participant</span>
           {hasSchedule && (
             <span className="text-sm text-muted">
               Meeting invitations arrive in your calendar automatically.

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/app/lib/db";
 import { currentUser, isAdmin } from "@/app/lib/authz";
 import { PageHero, Section } from "@/app/components/PageHero";
-import { seatLabel, COUNCIL_SEAT_CAP } from "@/app/lib/seats";
+import { seatText, COUNCIL_SEAT_CAP } from "@/app/lib/seats";
 import { seatedCount as countSeated } from "@/app/lib/ballots";
 import CandidacyRow from "./CandidacyRow";
 
@@ -28,12 +28,12 @@ export default async function AdminCandidaciesPage() {
   return (
     <>
       <PageHero back={{ href: "/admin", label: "Admin" }} title="Candidacies" />
-      <Section bordered={false}>
-        <p className="text-sm text-muted max-w-2xl">
-          The candidacy pipeline: vetting (Membership &amp; Seats Committee — the
-          steward pre-incorporation) → admission ballot (⅔ of {seated} seated
-          member{seated === 1 ? "" : "s"}). {seated} of {COUNCIL_SEAT_CAP} seats
-          filled.
+      <Section>
+        <p className="copy text-muted">
+          The Membership &amp; Seats Committee checks each application, or the steward
+          until incorporation. An admission ballot follows, and two-thirds of{" "}
+          {seated} seated member{seated === 1 ? "" : "s"} must accept. {seated} of{" "}
+          {COUNCIL_SEAT_CAP} seats {seated === 1 ? "is" : "are"} filled.
           {seedSlotsLeft > 0 && (
             <>
               {" "}
@@ -48,7 +48,7 @@ export default async function AdminCandidaciesPage() {
         {candidacies.length === 0 ? (
           <p className="text-muted mt-6">No live candidacies.</p>
         ) : (
-          <div className="mt-6 grid gap-4 max-w-3xl">
+          <div className="mt-8">
             {candidacies.map((c) => (
               <CandidacyRow
                 key={c.id}
@@ -58,7 +58,7 @@ export default async function AdminCandidaciesPage() {
                   memberName: c.member.legalName,
                   memberId: c.member.id,
                   memberEmail: c.member.primaryEmail,
-                  seat: seatLabel(c.sector, c.region),
+                  seat: seatText(c.sector, c.region),
                   completedAt: c.completedAt?.toISOString() ?? null,
                   ballotCloses: c.ballot?.closesAt.toISOString() ?? null,
                 }}
@@ -69,8 +69,8 @@ export default async function AdminCandidaciesPage() {
         )}
 
         <p className="text-sm text-muted mt-8">
-          <Link href="/admin/members" className="text-indigo hover:underline">
-            All members →
+          <Link href="/admin/members" className="link link-block">
+            All members
           </Link>
         </p>
       </Section>

@@ -2,31 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import UserMenu, { type MeUser, type MeAction } from "@/app/components/UserMenu";
+import ThemeToggle from "@/app/components/ThemeToggle";
+import { CouncilLogo } from "@/app/components/Logo";
+import { LinkPending } from "@/app/components/LinkPending";
 
 type Me = { user: MeUser | null; actions: MeAction[]; isMember: boolean };
 
+const APPLYING = ["/apply", "/apply-observer", "/login"];
+
 const NAV_LINKS = [
   { href: "/about", label: "About" },
+  { href: "/join", label: "What a seat involves" },
   { href: "/council-bodies", label: "Governance" },
   { href: "/members", label: "Members" },
-  { href: "/news", label: "News" },
 ];
-
-const THEME_KEY = "vc-theme";
 
 export default function Nav() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [open, setOpen] = useState(false);
+  const burger = useRef<HTMLButtonElement>(null);
+  const [hidden, setHidden] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [me, setMe] = useState<Me | undefined>(undefined);
-
-  useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    setTheme(current === "dark" ? "dark" : "light");
-  }, []);
 
   useEffect(() => {
     fetch("/api/me")
@@ -36,17 +36,48 @@ export default function Nav() {
   }, [pathname]);
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+    document.documentElement.toggleAttribute("data-member", !!me?.isMember);
+  }, [me]);
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch {}
-  }
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setAtTop(y < 8);
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > last && y > 160);
+      last = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      burger.current?.focus();
+    };
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const onWide = () => wide.matches && setOpen(false);
+    const behind = document.querySelectorAll<HTMLElement>("main, .site-footer");
+    behind.forEach((el) => (el.inert = true));
+    document.documentElement.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      behind.forEach((el) => (el.inert = false));
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [open]);
+
+  const canApply = !me?.isMember && !APPLYING.includes(pathname);
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -54,38 +85,18 @@ export default function Nav() {
 
   return (
     <>
-      <header className="site-header sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 wordmark text-xl text-ink"
-              aria-label="Verana Council home"
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 54 52"
-                aria-hidden="true"
-              >
-                <path
-                  fill="var(--color-ink)"
-                  d="M26.9932 51.6972L5.805 11.0977L2.91263 16.2161L0 10.6048L5.98725 0L26.9932 40.2483L47.9993 0L54 10.6217L51.0773 16.2161L48.1849 11.0977L26.9932 51.6972Z"
-                />
-                <path
-                  fill="var(--color-ink)"
-                  d="M13.696 0L26.9935 25.4637L39.9367 0H13.696Z"
-                />
-              </svg>
-              <span>
-                Verana<span className="dot">Council</span>
-              </span>
+      <header
+        className="site-nav"
+        data-hidden={hidden && !open}
+        data-over={pathname === "/" && atTop && !open}
+      >
+        <div className="wrap site-nav-in">
+          <div className="nav-main">
+            <Link href="/" aria-label="Verana Council home">
+              <CouncilLogo />
             </Link>
 
-            <nav
-              className="hidden md:flex items-center gap-8"
-              aria-label="Primary"
-            >
+            <nav className="nav-links" aria-label="Primary">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
@@ -94,178 +105,92 @@ export default function Nav() {
                   aria-current={isActive(link.href) ? "page" : undefined}
                 >
                   {link.label}
+                  <LinkPending />
                 </Link>
               ))}
             </nav>
-
-            <div className="hidden md:flex items-center gap-3">
-              {me === undefined ? null : me.user ? (
-                <UserMenu user={me.user} actions={me.actions} />
-              ) : (
-                <Link href="/login" className="nav-link text-sm">
-                  Sign in
-                </Link>
-              )}
-              {!me?.isMember && (
-                <Link href="/join" className="btn btn-primary text-sm px-4 py-2">
-                  Apply
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="theme-toggle"
-                aria-label="Switch theme"
-                aria-pressed={theme === "dark"}
-              >
-                <svg
-                  className="icon-moon"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-                <svg
-                  className="icon-sun"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-                </svg>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1 md:hidden">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="theme-toggle"
-                aria-label="Switch theme"
-                aria-pressed={theme === "dark"}
-              >
-                <svg
-                  className="icon-moon"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-                <svg
-                  className="icon-sun"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMenuOpen((open) => !open)}
-                aria-expanded={menuOpen}
-                aria-controls="mobile-menu"
-                className="p-2 -mr-2 text-ink"
-                aria-label="Open menu"
-              >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  aria-hidden="true"
-                >
-                  <path d="M3 6h18M3 12h18M3 18h18" />
-                </svg>
-              </button>
-            </div>
           </div>
 
-          {menuOpen && (
-            <div
-              id="mobile-menu"
-              className="md:hidden pb-4 flex flex-col items-start"
+          <div className="nav-side">
+            <ThemeToggle />
+            {me === undefined ? null : me.user ? (
+              <UserMenu user={me.user} actions={me.actions} />
+            ) : (
+              <Link href="/login" className="nav-link">
+                Sign in
+              </Link>
+            )}
+            {canApply && (
+              <Link href="/apply" className="btn btn-primary">
+                Apply
+              </Link>
+            )}
+          </div>
+
+          <div className="nav-small">
+            {canApply && (
+              <Link href="/apply" className="btn btn-primary">
+                Apply
+              </Link>
+            )}
+            <button
+              ref={burger}
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="burger"
             >
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="block w-full py-2 nav-link"
-                  aria-current={isActive(link.href) ? "page" : undefined}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              {!me?.isMember && (
-                <Link
-                  href="/join"
-                  className="block w-full py-2 nav-link font-medium text-indigo"
-                >
-                  Apply →
-                </Link>
-              )}
-              <div className="w-full border-t border-rule my-2" />
-              {me?.user ? (
-                <>
-                  <span className="text-xs text-muted py-1 truncate w-full">
-                    {me.user.email}
-                  </span>
-                  {me.actions.map((a) => (
-                    <Link
-                      key={a.href}
-                      href={a.href}
-                      className="block w-full py-2 nav-link"
-                    >
-                      {a.label}
-                    </Link>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => signOut({ callbackUrl: "/" })}
-                    className="block w-full text-left py-2 nav-link"
-                  >
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <Link href="/login" className="block w-full py-2 nav-link">
-                  Sign in
-                </Link>
-              )}
-            </div>
-          )}
+              <i />
+              <i />
+            </button>
+          </div>
         </div>
       </header>
+
+      <div id="mobile-menu" className="menu" data-open={open} inert={!open}>
+        <nav aria-label="Mobile">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="display menu-main"
+              aria-current={isActive(link.href) ? "page" : undefined}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="menu-side">
+          {me?.user ? (
+            <>
+              <span className="max-w-full truncate py-2 text-sm text-muted">
+                {me.user.email}
+              </span>
+              {me.actions.map((a) => (
+                <Link key={a.href} href={a.href} onClick={() => setOpen(false)}>
+                  {a.label}
+                </Link>
+              ))}
+              <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            me && (
+              <Link href="/login" onClick={() => setOpen(false)}>
+                Sign in
+              </Link>
+            )
+          )}
+          <Link href="/contact" onClick={() => setOpen(false)}>
+            Contact
+          </Link>
+          <ThemeToggle />
+        </div>
+      </div>
     </>
   );
 }

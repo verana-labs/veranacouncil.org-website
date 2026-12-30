@@ -104,7 +104,7 @@ export default function AgreementSigningSettings({
         <div className="form-field">
           <label htmlFor="councilOrg">Organization</label>
           <select id="councilOrg" value={orgId} onChange={(e) => onOrgChange(e.target.value)}>
-            <option value="">— none —</option>
+            <option value="">None</option>
             {orgs.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -132,7 +132,7 @@ export default function AgreementSigningSettings({
                       />
                       <span className="text-ink">{p.name}</span>
                       <span className="text-xs text-muted">
-                        {p.email} · {p.role}
+                        {p.email}, {p.role}
                       </span>
                     </label>
                   </li>

@@ -1,220 +1,150 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Closing } from "@/app/components/Closing";
+import { Facts, Rule, type RuleId } from "@/app/components/Ledger";
+import { PublicTop } from "@/app/components/PublicTop";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "How the Verana Council is set up: a non-profit Swiss association in formation, with one vote per member, and limits written into its framework.",
+};
+
+const LIMITS: { title: string; text?: string; rule: RuleId }[] = [
+  {
+    title: "Freeze or seize a balance",
+    text: "Nor reverse a transaction, or remove an account from the network.",
+    rule: "NGF-POW-12",
+  },
+  {
+    title: "Overrule another ecosystem",
+    text: "It cannot approve or veto its rules either.",
+    rule: "NGF-POW-7",
+  },
+  { title: "Issue or own the VNA token", rule: "NGF-POW-9" },
+  { title: "Be controlled by one company", text: "Nor by a single group.", rule: "NGF-POW-10" },
+  { title: "Write the standards", rule: "NGF-POW-5" },
+  { title: "Sell products or services", rule: "NGF-POW-6" },
+  { title: "Give grants", text: "Nor guarantee a participant’s finances.", rule: "NGF-POW-8" },
+  {
+    title: "Take on other powers",
+    text: "Its powers on the network are a closed list.",
+    rule: "NGF-POW-3",
+  },
+];
 
 export default function AboutPage() {
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">About</p>
-          <h1 className="display text-4xl sm:text-5xl leading-tight max-w-3xl">
-            Who the Council is and how it runs
-          </h1>
-          <div className="accent-line mt-6" />
-          <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
-            The non-profit governance body of Verana&rsquo;s open public trust
-            layer — structurally uncapturable, fully separate from the Verana
-            Foundation.
-          </p>
-        </div>
-      </section>
+      <PublicTop
+        plate={{
+          name: "about",
+          alt: "The ring table with its 25 chairs on open grassland, hills behind.",
+        }}
+        title="How the Council is set up"
+        lead="The Verana Council Association is a non-profit Swiss association (Verein), in formation. It will govern the Verana network. Its members will run the servers, called validators, that secure it."
+        limit={{
+          title: "It is not registered yet",
+          text: "Until the association is incorporated, 2060\u00a0OÜ represents it.",
+        }}
+      />
 
-      {/* Mission */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Mission</p>
-          <h2 className="display text-3xl">What the Council does</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <p className="max-w-3xl leading-relaxed">
-            The Verana Council Association authors and operates the governance
-            frameworks of the Verana network and is the <strong>sole</strong>{" "}
-            body that governs and secures the live network. Only Council
-            members may — and must — run a validator node; all other network
-            modules are permissionless, since their data is derived from the
-            ledger.
-          </p>
-        </div>
-      </section>
-
-      {/* Structure */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Structure</p>
-          <h2 className="display text-3xl">A non-profit Swiss Verein</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <p className="max-w-3xl leading-relaxed text-sm text-muted mb-8">
-            Art. 60 ZGB, in formation; target incorporation Q4 2026. Statutes
-            and bylaws live in the public governance repository.
-          </p>
-          <div className="grid sm:grid-cols-3 gap-6">
-            <div className="card">
-              <h3>General Assembly</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                The supreme organ: statutes, Board election, accounts &amp;
-                budget, admissions and expulsions, dissolution. All seated
-                Founding Members, one vote each; Observers attend and speak, no
-                vote.
-              </p>
-            </div>
-            <div className="card">
-              <h3>Board</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Small, elected by the General Assembly on fixed, staggered
-                terms; runs and legally represents the association. A Board
-                seat carries <strong>zero network authority</strong> — a
-                capture-resistance feature.
-              </p>
-            </div>
-            <div className="card">
-              <h3>Committees</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Created by statute as needed — e.g. Membership &amp; Seats
-                (vets candidates, keeps the sector/region balance) and Technical / Validator
-                (readiness, terms, renewals).
-              </p>
-            </div>
-          </div>
-          <p className="text-sm mt-6">
-            <a
-              href="https://github.com/verana-labs/verana-council-gov"
-              rel="noopener"
-              className="text-indigo hover:underline"
-            >
-              Bylaws &amp; governance documents ↗
-            </a>
-          </p>
-        </div>
-      </section>
-
-      {/* Two layers */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Two governance layers, one membership</p>
-          <h2 className="display text-3xl">Association vs. network</h2>
-          <div className="accent-line mt-4 mb-8" />
-          <div className="grid sm:grid-cols-2 gap-6 max-w-4xl">
-            <div className="card">
-              <h3>Association governance</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                The Verein itself — statutes, budget, admissions: General
-                Assembly + Board, under Swiss law and the statutes.
-              </p>
-            </div>
-            <div className="card">
-              <h3>Network governance</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                The protocol — frameworks and parameters: exercised on-chain
-                via validator nodes after mainnet (provisional mechanism
-                before), with a ⅔ supermajority for any protocol-governance
-                change.
-              </p>
-            </div>
-          </div>
-          <p className="max-w-3xl leading-relaxed text-sm text-muted mt-6">
-            The statutes are the hinge: the association recognizes on-chain
-            outcomes — the General Assembly gets no second vote on what the
-            chain decided, and the chain does not manage the association.
-          </p>
-        </div>
-      </section>
-
-      {/* How we operate */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">How we operate</p>
-          <h2 className="display text-3xl">Rules of the Council</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <ul className="grid gap-3 max-w-3xl text-sm leading-relaxed list-disc pl-5">
-            <li>One member, one vote.</li>
-            <li>Seat-diversity rule: broad spread across sectors and regions, capped at 25 members.</li>
-            <li>⅔ supermajority for any protocol-governance change.</li>
-            <li>Fixed validator terms, with formal renewal.</li>
-            <li>
-              Membership is free — no dues, no capital contribution; the
-              statutes exclude personal financial liability of members
-              (Art. 75a ZGB).
-            </li>
-            <li>
-              Founding Member = Verein member = General Assembly voter =
-              validator operator: one status.
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      {/* Funding */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Funding</p>
-          <h2 className="display text-3xl">Who pays for the Council</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <p className="max-w-3xl leading-relaxed text-sm">
-            Membership is free. Before network launch, the association&rsquo;s
-            costs are covered by 2060 OÜ as steward. After launch, the network
-            funds its own governance through a protocol-defined on-chain
-            allocation. The Council does not issue or own the VNA token.
-            Members bear their own validator running costs, offset after launch
-            by on-chain validator rewards.
-          </p>
-        </div>
-      </section>
-
-      {/* Status */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Status</p>
-          <h2 className="display text-3xl">In formation</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <p className="max-w-3xl leading-relaxed text-sm">
-            The Verana Council Association is in formation; 2060 OÜ acts as
-            steward pre-incorporation. Pre-incorporation seatings are ratified
-            en bloc at the constitutive General Assembly. Pre-mainnet,
-            admissions run through this site&rsquo;s provisional ballot
-            mechanism; at mainnet launch all Council voting moves on-chain.
-          </p>
-        </div>
-      </section>
-
-      {/* What the Council is not */}
-      <section>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Hard limits</p>
-          <h2 className="display text-3xl">What the Council is not</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <ul className="grid gap-3 max-w-3xl text-sm leading-relaxed list-disc pl-5">
-            <li>
-              Not a standards body — the specifications are owned and hosted by
-              the{" "}
-              <a
-                href="https://veranafoundation.org"
-                rel="noopener"
-                className="text-indigo hover:underline"
-              >
-                Verana Foundation ↗
+      <section className="wrap band">
+        <div className="aside-left">
+          <h2 className="display h2">What it is there to govern</h2>
+          <div className="stack copy">
+            <p>
+              Verana is a public network, in preparation. People, organizations, services and
+              AI agents will use it to prove who they are and check each other.
+            </p>
+            <p>
+              The Council will govern only what every ecosystem shares: common rules, network
+              settings, budgets, software upgrades, and the basic credentials that identify
+              organizations and services.
+            </p>
+            <p>
+              An ecosystem is a group with its own rules. Anyone can create one without
+              Council approval. <Rule id="NGF-PRIN-3" />
+            </p>
+            <p>
+              <a href="https://verana.io" target="_blank" rel="noopener" className="link link-block">
+                See how Verana works
               </a>
-              .
-            </li>
-            <li>Not a product vendor.</li>
-            <li>Not a sector-EGF authority.</li>
-            <li>Not a grant-making body.</li>
-            <li>Not the issuer or owner of the VNA token.</li>
-            <li>Not single-company controlled.</li>
-          </ul>
-          <p className="text-sm text-muted mt-6 max-w-3xl">
-            Specifications, open-source software, token issuance, and ecosystem
-            growth are the Foundation&rsquo;s domain. The Council and the
-            Foundation are fully separate.
-          </p>
-          <div className="mt-6">
-            <Link href="/join" className="btn btn-primary">
-              Apply for a Founding Council Seat →
-            </Link>
+            </p>
           </div>
         </div>
       </section>
+
+      <section id="limits" className="wrap band">
+        <div className="on-dark cannot">
+          <h2 className="display h1">What the Council cannot do</h2>
+          <p className="lead">
+            These limits come from the draft Network Governance Framework (0.4), not in force
+            yet.
+          </p>
+          <ul className="duties limits">
+            {LIMITS.map((l) => (
+              <li key={l.rule}>
+                <div>
+                  <h3 className="display h3">{l.title}</h3>
+                  {l.text && <p>{l.text}</p>}
+                </div>
+                <Rule id={l.rule} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="steward" className="wrap band">
+        <div className="intro">
+          <h2 className="display h2">What the steward, 2060&nbsp;OÜ, does</h2>
+          <p>The role ends at the public launch (mainnet).</p>
+        </div>
+        <Facts
+          rows={[
+            {
+              term: "Pays until launch",
+              detail:
+                "The association’s costs: legal drafting, incorporation, this platform and administration. After launch, a budget paid from network fees is planned to fund the Council, which must publish an account of it every year.",
+            },
+            {
+              term: "Prepares",
+              detail: (
+                <>
+                  Checks applications and opens admission ballots. Every steward act must be
+                  published on the{" "}
+                  <Link href="/news" className="link">
+                    public record
+                  </Link>
+                  .
+                </>
+              ),
+              rule: "NGF-TRAN-2",
+            },
+            {
+              term: "Designates",
+              detail:
+                "The draft let it seat the first three members without a ballot, with published reasons. 2060 OÜ was seated this way. The draft says that power ended with the fourth application: since then, only the members’ vote decides. It accepts Observers until incorporation.",
+              rule: "NGF-TRAN-1",
+            },
+            {
+              term: "Votes",
+              detail: "As the first seated member, with one vote like any other.",
+              rule: "NGF-TRAN-2",
+            },
+          ]}
+        />
+      </section>
+
+      <Closing title="What a seat involves" text="One vote, one validator node, no dues.">
+        <Link href="/join" className="btn btn-primary">
+          Read the details
+        </Link>
+        <Link href="/council-bodies" className="btn btn-secondary">
+          How the Council decides
+        </Link>
+      </Closing>
     </>
   );
 }

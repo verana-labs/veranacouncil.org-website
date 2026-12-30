@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 
 const TOPICS = [
-  { value: "council-founding-member", label: "Council membership — Founding Member" },
-  { value: "council-observer", label: "Council membership — Observer" },
-  { value: "ecs-participant", label: "ECS participant — expression of interest" },
-  { value: "governance", label: "Governance / frameworks" },
+  { value: "council-founding-member", label: "Council membership: Founding Member" },
+  { value: "council-observer", label: "Observer status" },
+  { value: "ecs-participant", label: "Issuing credentials (ECS participant)" },
+  { value: "governance", label: "Governance and rules" },
   { value: "press", label: "Press or analyst" },
   { value: "general", label: "General inquiry" },
 ];
@@ -14,7 +14,7 @@ const TOPICS = [
 const MIN_MESSAGE = 50;
 const MAX_MESSAGE = 4000;
 
-const VALIDATION_MSG = `Please complete the required fields — a valid email and a message of at least ${MIN_MESSAGE} characters — then try again.`;
+const VALIDATION_MSG = `Please complete the required fields, with a valid email and a message of at least ${MIN_MESSAGE} characters, then try again.`;
 const SUBMIT_MSG =
   "Sorry, we couldn't send your message just now. Please try again in a moment.";
 
@@ -107,20 +107,19 @@ export default function ContactForm() {
         aria-live="polite"
         className="card scroll-mt-24"
         style={{
-          borderColor: "var(--color-green)",
+          borderColor: "var(--color-green-700)",
           borderLeftWidth: 4,
-          background: "color-mix(in srgb, var(--color-green) 8%, var(--color-card))",
+          background: "color-mix(in srgb, var(--color-green-700) 8%, var(--color-card))",
         }}
       >
         <h3 className="display text-xl flex items-center gap-2">
-          <span aria-hidden="true" style={{ color: "var(--color-green-dark)" }}>
+          <span aria-hidden="true" style={{ color: "var(--color-green-700)" }}>
             ✓
           </span>
           Message sent
         </h3>
         <p className="text-muted leading-relaxed">
-          Thank you — we received your message and will route it to the right
-          person. We reply within a few business days.
+          Thank you. We reply within a few business days.
         </p>
         <button
           type="button"
@@ -137,7 +136,7 @@ export default function ContactForm() {
   const errored = status === "error";
 
   return (
-    <form className="space-y-1" onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit} noValidate>
       {/* Error banner — prominent, keeps the form so it can be re-submitted. */}
       {errored && (
         <div
@@ -212,7 +211,7 @@ export default function ContactForm() {
         </select>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-x-5">
+      <div className="grid items-end sm:grid-cols-2 gap-x-5">
         <div className="form-field">
           <label htmlFor="name">
             Name <span className="req">*</span>
@@ -242,15 +241,15 @@ export default function ContactForm() {
           name="linkedin"
           type="url"
           autoComplete="url"
-          placeholder="https://www.linkedin.com/in/…"
+          placeholder="https://www.linkedin.com/in/"
         />
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-x-5">
+      <div className="grid items-end sm:grid-cols-2 gap-x-5">
         <div className="form-field">
           <label htmlFor="organization">
             Organization{" "}
-            <span className="opt">(required for membership / partnership / press)</span>
+            <span className="opt">(for membership or press)</span>
           </label>
           <input
             id="organization"
@@ -269,7 +268,7 @@ export default function ContactForm() {
 
       <div className="form-field">
         <label htmlFor="company_website">
-          Company Website <span className="opt">(optional)</span>
+          Company website <span className="opt">(optional)</span>
         </label>
         <input
           id="company_website"
@@ -320,20 +319,17 @@ export default function ContactForm() {
           I consent to the Verana Council Association (in formation,
           represented by 2060 OÜ) storing this inquiry to respond to me. See
           the{" "}
-          <a href="/privacy" className="text-indigo underline">
+          <a href="/privacy" className="link">
             Privacy Policy
           </a>
           . <span className="req">*</span>
         </label>
       </div>
 
-      <div className="pt-2 flex flex-wrap items-center gap-4">
+      <div className="pt-4 flex flex-wrap items-center gap-4">
         <button type="submit" className="btn btn-primary" disabled={submitting}>
           {submitting ? "Sending…" : "Send message"}
         </button>
-        <span className="text-xs text-muted">
-          We do not publish email addresses; messages are routed internally.
-        </span>
       </div>
     </form>
   );

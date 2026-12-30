@@ -53,6 +53,10 @@ export function seatLabel(sector: Sector, region: Region): string {
   return `${SECTOR_LABELS[sector]} — ${REGION_LABELS[region]}`;
 }
 
+export function seatText(sector: Sector, region: Region): string {
+  return `${SECTOR_LABELS[sector]}, ${REGION_LABELS[region]}`;
+}
+
 export type SeatSummary = {
   cap: number;
   seated: number;

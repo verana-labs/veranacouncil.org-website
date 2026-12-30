@@ -52,7 +52,7 @@ export type MembershipCardData = {
 };
 
 const STATUS_BADGE: Record<string, string> = {
-  active: "badge-indigo",
+  active: "badge-accent",
   pending: "badge-amber",
   suspended: "badge-red",
   ended: "badge-red",
@@ -159,7 +159,7 @@ export default function MembershipCard({
         {/* Up to three pills, each only as wide as its content. */}
         <div className="flex flex-wrap items-center gap-2">
           {track && (
-            <span className="badge badge-purple">
+            <span className="badge badge-solid">
               {TRACK_LABEL[track] ?? titleize(track)}
             </span>
           )}
@@ -179,7 +179,7 @@ export default function MembershipCard({
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
-              className="px-1.5 py-1 rounded hover:bg-rule/50 text-muted"
+              className="px-1.5 py-1 hover:bg-rule/50 text-muted"
             >
               <FontAwesomeIcon icon={faEllipsisVertical} />
             </button>
@@ -187,7 +187,7 @@ export default function MembershipCard({
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-3 top-10 z-20 w-56 rounded-lg border border-rule bg-elevated py-1 shadow-lg text-sm"
+                className="absolute right-3 top-10 z-20 w-56 border border-rule bg-elevated py-1 shadow-lg text-sm"
               >
                 {menu!.canLeave && (
                   <button
@@ -307,10 +307,10 @@ export default function MembershipCard({
           <img
             src={logoUrl}
             alt=""
-            className="h-12 w-12 object-contain rounded border border-rule bg-surface p-1 flex-shrink-0"
+            className="h-12 w-12 object-contain border border-rule bg-white p-1 flex-shrink-0"
           />
         ) : (
-          <div className="h-12 w-12 rounded border border-rule bg-surface flex items-center justify-center text-muted text-lg flex-shrink-0">
+          <div className="h-12 w-12 border border-rule bg-surface flex items-center justify-center text-muted text-lg flex-shrink-0">
             {name.charAt(0).toUpperCase()}
           </div>
         )}
@@ -324,23 +324,23 @@ export default function MembershipCard({
         </h3>
       </div>
 
-      <dl className="mt-3 grid gap-1 text-sm text-muted">
+      <dl className="facts">
         {entityType && (
           <div>
-            <dt className="inline font-medium text-ink">Entity type: </dt>
-            <dd className="inline">{entityType}</dd>
+            <dt>Entity type</dt>
+            <dd>{entityType}</dd>
           </div>
         )}
         {label && (
           <div>
-            <dt className="inline font-medium text-ink">Country: </dt>
-            <dd className="inline">{label}</dd>
+            <dt>Country</dt>
+            <dd>{label}</dd>
           </div>
         )}
         <div>
-          <dt className="font-medium text-ink">Registered address</dt>
+          <dt>Registered address</dt>
           {editingAddress ? (
-            <dd className="mt-1 grid gap-2">
+            <dd className="grid max-w-md gap-2">
               <textarea
                 value={draftAddress}
                 onChange={(e) => setDraftAddress(e.target.value)}
@@ -370,14 +370,14 @@ export default function MembershipCard({
             </dd>
           ) : (
             <dd className="whitespace-pre-line">
-              {address || <span className="italic">Not set</span>}
+              {address || <span className="text-muted">Not set</span>}
             </dd>
           )}
         </div>
         <div>
-          <dt className="font-medium text-ink">Website</dt>
+          <dt>Website</dt>
           {editingWebsite ? (
-            <dd className="mt-1 grid gap-2">
+            <dd className="grid max-w-md gap-2">
               <input
                 type="url"
                 inputMode="url"
@@ -419,12 +419,12 @@ export default function MembershipCard({
                   href={website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo hover:underline break-all"
+                  className="link break-all"
                 >
-                  {website.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+                  {website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               ) : (
-                <span className="italic">Not set</span>
+                <span className="text-muted">Not set</span>
               )}
             </dd>
           )}
@@ -441,7 +441,7 @@ export default function MembershipCard({
             className="text-xs"
             disabled={pending}
           />
-          <p className="text-xs text-muted">SVG, PNG, WebP or JPG — max 1 MB.</p>
+          <p className="text-xs text-muted">SVG, PNG, WebP or JPG, max 1 MB.</p>
           <label className="flex items-start gap-2 text-xs">
             <input
               type="checkbox"

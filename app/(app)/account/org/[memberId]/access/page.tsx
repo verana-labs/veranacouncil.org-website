@@ -40,7 +40,7 @@ export default async function AccessPage({
           </>
         }
       />
-      <Section bordered={false}>
+      <Section>
         <AccessManager
           memberId={memberId}
           admins={admins.map((e) => ({

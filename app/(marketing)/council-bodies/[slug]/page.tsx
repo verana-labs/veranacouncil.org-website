@@ -18,6 +18,7 @@ import PersonAvatars from "@/app/components/PersonAvatars";
 import JoinControls from "./JoinControls";
 import LeadConsole from "./LeadConsole";
 import RecordButton from "./RecordButton";
+import { PageHero } from "@/app/components/PageHero";
 
 // Per-request: membership, participation and lead views differ by visitor.
 export const dynamic = "force-dynamic";
@@ -67,77 +68,34 @@ export default async function WorkingGroupPage({
 
   return (
     <>
-      {/* Hero — same full-bleed, rule-separated pattern as the marketing pages */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">Council body</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <h1 className="display text-4xl sm:text-5xl leading-tight">{wg.name}</h1>
-            <span className="badge">Council Member or Observer</span>
-          </div>
-          <div className="accent-line mt-6" />
-          {wg.description && (
-            <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
-              {wg.description}
-            </p>
-          )}
+      <PageHero
+        back={{ href: "/council-bodies", label: "Governance" }}
+        title={wg.name}
+        lead={wg.description !== wg.name && wg.description}
+      />
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            {leads.length > 0 && (
-              <div className="flex items-center gap-3">
-                <PersonAvatars people={leads} size={32} />
-                <div className="text-sm">
-                  <p className="text-muted">Led by</p>
-                  <p className="font-medium">{leads.map((l) => l.name).join(", ")}</p>
-                </div>
-              </div>
-            )}
-            {participants.length > 0 && (
-              <div className="flex items-center gap-3">
-                <PersonAvatars people={participants} size={32} />
-                <div className="text-sm">
-                  <p className="text-muted">Participants</p>
-                  <p className="font-medium">{participants.length}</p>
-                </div>
-              </div>
-            )}
-            {wg.link && (
-              <a href={wg.link} rel="noopener" className="btn text-sm">
-                Group space ↗
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Meetings */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <h2 className="display text-2xl">Meetings</h2>
-
+      <section className="wrap console-band split">
+        <div>
+          <h2 className="display section-title">Meetings</h2>
           {wg.schedule ? (
             <>
-              <p className="mt-3 text-muted">
-                {describeRrule(wg.schedule.rrule, wg.schedule.startsAt, wg.schedule.timezone)}
-                {" · "}{wg.schedule.durationMin} min
-              </p>
               {(joined || lead) && wg.schedule.meetLink && (
-                <p className="mt-3">
-                  <a href={wg.schedule.meetLink} rel="noopener" className="btn btn-primary text-sm">
+                <p className="mb-6">
+                  <a href={wg.schedule.meetLink} target="_blank" rel="noopener" className="btn btn-primary">
                     Join the meeting (Google Meet)
                   </a>
                 </p>
               )}
-              <ul className="mt-6 space-y-2 max-w-2xl">
+              <ul className="lines">
                 {occurrences.map((o) => (
                   <li
                     key={o.start.toISOString()}
-                    className="wg-tile flex flex-wrap items-center justify-between gap-3"
+                    className="flex flex-wrap items-center justify-between gap-3"
                   >
                     <span className={o.cancelled ? "line-through text-muted" : ""}>
                       {fmtOccurrence(o.start, wg.schedule!.timezone)}
                       {o.cancelled && (
-                        <span className="no-underline"> — cancelled{o.note ? ` (${o.note})` : ""}</span>
+                        <span className="no-underline">, cancelled{o.note ? ` (${o.note})` : ""}</span>
                       )}
                     </span>
                     {(joined || lead) && !o.cancelled && o.start < new Date(Date.now() + 86_400_000) && (
@@ -146,13 +104,13 @@ export default async function WorkingGroupPage({
                   </li>
                 ))}
                 {occurrences.length === 0 && (
-                  <li className="text-sm text-muted">No upcoming meetings.</li>
+                  <li className="text-muted">No upcoming meetings.</li>
                 )}
               </ul>
             </>
           ) : (
-            <p className="mt-3 text-muted">
-              No meeting schedule yet{lead ? " — set one below." : "."}
+            <p className="text-muted">
+              No meeting schedule yet{lead ? ". Set one below." : "."}
             </p>
           )}
 
@@ -167,16 +125,60 @@ export default async function WorkingGroupPage({
             />
           </div>
         </div>
+
+        <dl className="body-facts">
+          <div>
+            <dt>Open to</dt>
+            <dd>Council Members and Observers</dd>
+          </div>
+          {wg.schedule && (
+            <div>
+              <dt>Schedule</dt>
+              <dd>
+                {describeRrule(wg.schedule.rrule, wg.schedule.startsAt, wg.schedule.timezone)}
+                {", "}
+                {wg.schedule.durationMin}&nbsp;min
+              </dd>
+            </div>
+          )}
+          {leads.length > 0 && (
+            <div>
+              <dt>Led by</dt>
+              <dd>
+                {leads.map((l) => l.name).join(", ")}
+              </dd>
+            </div>
+          )}
+          {participants.length > 0 && (
+            <div>
+              <dt>Participants</dt>
+              <dd className="flex items-center gap-3">
+                {participants.length}
+                <PersonAvatars people={participants} size={28} />
+              </dd>
+            </div>
+          )}
+          {wg.link && (
+            <div>
+              <dt>Shared documents</dt>
+              <dd>
+                <a href={wg.link} target="_blank" rel="noopener" className="link link-block">
+                  Group space
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
       </section>
 
       {/* Sessions & minutes */}
-      <section className={lead ? "border-b border-rule" : ""}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <h2 className="display text-2xl">Past sessions &amp; minutes</h2>
+      <section className="wrap console-band">
+        <div>
+          <h2 className="display section-title">Past sessions and minutes</h2>
           {published.length === 0 && drafts.length === 0 ? (
-            <p className="mt-3 text-muted">No recorded sessions yet.</p>
+            <p className="text-muted">No recorded sessions yet.</p>
           ) : (
-            <div className="mt-6 space-y-4 max-w-3xl">
+            <div>
               {drafts.map((s) => (
                 <div key={s.id} className="wg-tile flex items-center justify-between gap-3">
                   <span>
@@ -200,20 +202,20 @@ export default async function WorkingGroupPage({
                       </span>
                       <span className="text-sm text-muted">
                         {s.attendees.length} attendee{s.attendees.length === 1 ? "" : "s"}
-                        {" · recorded by "}
-                        {s.recordedBy.displayName ?? s.recordedBy.name ?? "—"}
+                        {", recorded by "}
+                        {s.recordedBy.displayName ?? s.recordedBy.name ?? "unknown"}
                       </span>
                     </summary>
                     <div className="mt-4 text-sm">
                       <p className="text-muted">
-                        Attendees: {s.attendees.map((a) => a.name).join(", ") || "—"}
+                        Attendees: {s.attendees.map((a) => a.name).join(", ") || "none recorded"}
                       </p>
                       <pre className="whitespace-pre-wrap font-sans mt-3 leading-relaxed">
                         {s.notesMd}
                       </pre>
                       {gh && (
                         <p className="mt-3">
-                          <a href={gh} rel="noopener" className="text-indigo hover:underline">
+                          <a href={gh} target="_blank" rel="noopener" className="link link-block">
                             Published record on GitHub ↗
                           </a>
                         </p>
@@ -222,7 +224,7 @@ export default async function WorkingGroupPage({
                         <p className="mt-2">
                           <a
                             href={`/council-bodies/${wg.slug}/sessions/${s.id}`}
-                            className="text-indigo hover:underline"
+                            className="link link-block"
                           >
                             Edit &amp; republish
                           </a>
@@ -239,9 +241,9 @@ export default async function WorkingGroupPage({
 
       {/* Lead console */}
       {lead && (
-        <section>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <h2 className="display text-2xl">Lead console</h2>
+        <section className="wrap console-band">
+          <div>
+            <h2 className="display section-title">Lead console</h2>
             <LeadConsole
               wgId={wg.id}
               calendarReady={calendarConfigured()}

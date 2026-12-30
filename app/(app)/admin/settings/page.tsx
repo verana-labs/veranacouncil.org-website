@@ -10,11 +10,11 @@ import { PageHero, Section } from "@/app/components/PageHero";
 import VersionSelector from "./VersionSelector";
 import AgreementSigningSettings from "./AgreementSigningSettings";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = { title: "Settings · Admin" };
 
 const STATUS_NOTE: Record<string, string> = {
-  modified: "modified since publish — not selectable",
-  missing: "file missing — not selectable",
+  modified: "modified since publish, not selectable",
+  missing: "file missing, not selectable",
   new: "new (never activated)",
   ok: "matches published hash",
 };
@@ -56,9 +56,9 @@ export default async function SettingsPage() {
         title="Settings"
         lead="The active Membership Agreement shown to applicants, and the version catalog."
       />
-      <Section bordered={false}>
-      <h2 className="display text-xl">Membership Agreement</h2>
-      <p className="text-muted text-sm">
+      <Section>
+      <h2 className="display text-2xl">Membership Agreement</h2>
+      <p className="max-w-[44rem] text-muted text-sm">
         Versions live as Markdown files in <code>legal/</code>. Each new version is a
         new file; never edit a published one. The active version is shown to
         applicants at <code>/apply</code>; existing signatures keep the version they
@@ -68,24 +68,28 @@ export default async function SettingsPage() {
       <h3 className="display text-lg mt-6">Active Version</h3>
       {active ? (
         <>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-            <dt className="text-muted">Document</dt>
-            <dd>
-              <code>{active.filename}</code> ({active.version})
-            </dd>
-            <dt className="text-muted">Integrity hash</dt>
-            <dd className="break-all font-mono text-xs">{active.pinnedHash}</dd>
+          <dl className="facts">
+            <div>
+              <dt>Document</dt>
+              <dd>
+                <code>{active.filename}</code> ({active.version})
+              </dd>
+            </div>
+            <div>
+              <dt>Integrity hash</dt>
+              <dd className="font-mono text-xs">{active.pinnedHash}</dd>
+            </div>
           </dl>
           {activeDrifted && (
             <p className="text-sm text-red-600 mt-2">
               ⚠ The file on disk no longer matches this hash
-              {active.currentHash ? "" : " (file missing)"} — signing is blocked until
+              {active.currentHash ? "" : " (file missing)"}. Signing is blocked until
               it is restored.
             </p>
           )}
           {activeHtml ? (
             <div
-              className="agreement-prose mt-4 max-h-[28rem] overflow-y-auto rounded border border-rule bg-surface p-5"
+              className="agreement-prose mt-4 max-h-[28rem] overflow-y-auto border border-rule bg-surface p-5"
               dangerouslySetInnerHTML={{ __html: activeHtml }}
             />
           ) : (
@@ -106,8 +110,8 @@ export default async function SettingsPage() {
         }))}
       />
 
-      <h2 className="display text-xl mt-12">Agreement signing</h2>
-      <p className="text-muted text-sm">
+      <h2 className="display text-2xl mt-12">Agreement signing</h2>
+      <p className="max-w-[44rem] text-muted text-sm">
         Turn signing on when the agreement is final, and configure who signs on
         behalf of the Council. Members&rsquo; own signers are chosen by each
         organization in its account.

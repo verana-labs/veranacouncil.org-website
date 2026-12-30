@@ -1,155 +1,265 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SeatBoard from "@/app/components/SeatBoard";
+import { visitorIsMember } from "@/app/lib/authz";
+import { db } from "@/app/lib/db";
+import { loadSeatSummary } from "@/app/lib/seats";
+import { GOV_DOCS } from "@/app/lib/governance";
+import { Closing } from "@/app/components/Closing";
+import { Facts, Rule } from "@/app/components/Ledger";
+import { PublicTop } from "@/app/components/PublicTop";
+import { Steps } from "@/app/components/Steps";
 
-// Live data (seat board / record) on every request — never prerender.
+// Live data (seat board / record) on every request, never prerender.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Apply for a Founding Council Seat" };
+export const metadata: Metadata = {
+  title: "Take a Founding Council Seat",
+  description:
+    "What a Verana Council seat gives you, what it asks of your organization, and how a seat is filled. No dues. Each member runs a validator node.",
+};
 
-export default function JoinPage() {
+export default async function JoinPage() {
+  const [seats, holders, isMember] = await Promise.all([
+    loadSeatSummary(),
+    db.member.findMany({
+      where: { membership: { status: "active", listed: true, track: "founding_member" } },
+      select: { legalName: true },
+    }),
+    visitorIsMember(),
+  ]);
+  const only = seats.seated === 1 ? holders[0]?.legalName : undefined;
+  const open = seats.remaining > 0;
+
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">Join</p>
-          <h1 className="display text-4xl sm:text-5xl leading-tight max-w-3xl">
-            Apply for a Founding Council Seat
-          </h1>
-          <div className="accent-line mt-6" />
-          <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
-            Two tracks; membership is free — no dues, no capital contribution.
-            Recruitment is open through Q4 2026. One status: Founding Member =
-            Verein member = General Assembly voter = validator operator. Seated
-            members also receive a complimentary Verana Foundation Associate
-            Membership (dues waived).
-          </p>
-        </div>
-      </section>
+      <PublicTop
+        plate={{
+          name: "join",
+          alt: "The ring table from behind its nearest chairs, with hills in the distance.",
+        }}
+        title="Take a seat on the Council"
+        lead={`${seats.remaining} of ${seats.cap} seats ${seats.remaining === 1 ? "is" : "are"} open. Each member has one vote and runs one validator node. There are no dues.`}
+        limit={{
+          title: "An application is not a commitment",
+          text: "It is a non-binding expression of interest. Nothing is signed.",
+        }}
+      >
+        {open && !isMember && (
+          <Link href="/apply" className="btn btn-primary">
+            Start an application
+          </Link>
+        )}
+        <Link href="/contact?topic=council-founding-member" className="link">
+          Talk to us first
+        </Link>
+      </PublicTop>
 
-      {/* Two tracks */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Tracks</p>
-          <h2 className="display text-3xl">Two ways to participate</h2>
-          <div className="accent-line mt-4 mb-10" />
-          <div className="grid sm:grid-cols-2 gap-6 max-w-4xl">
-            <div className="card">
-              <div className="flex gap-2">
-                <span className="badge badge-purple">Founding Member</span>
-                <span className="badge badge-indigo">voting</span>
-                <span className="badge">free</span>
+      <section className="wrap band">
+        <div className="duo">
+          <div className="tile reveal">
+            <h2 className="display h2">A seat gives</h2>
+            <dl className="tile-list">
+              <div>
+                <dt className="display h3">One vote</dt>
+                <dd>On the network’s rules, settings, budgets and upgrades, and on who joins.</dd>
               </div>
-              <p className="text-sm text-muted leading-relaxed mt-3">
-                Governments, standards bodies, enterprises, academic
-                institutions. Co-authors the frameworks through the formation
-                period; <strong>should run a validator node on the Verana
-                testnet during formation</strong> (the readiness step for the
-                genesis validator set), and <strong>operates a mainnet
-                validator from launch</strong> — mandatory, since voting is
-                exercised on-chain via the validator. Admission by ⅔ vote of
-                seated members.
-              </p>
-            </div>
-            <div className="card">
-              <div className="flex gap-2">
-                <span className="badge badge-purple">Public-Sector Observer</span>
-                <span className="badge">non-voting</span>
-                <span className="badge">free</span>
+              <div>
+                <dt className="display h3">A say in the drafts</dt>
+                <dd>You help write the frameworks while they are still open.</dd>
               </div>
-              <p className="text-sm text-muted leading-relaxed mt-3">
-                Sovereigns and multilateral bodies that cannot join a Swiss
-                Verein under procurement or sovereign-immunity rules.
-                Contractual participation: attendance and voice, no vote, no
-                seat. Submit a non-binding application — no sector, region, or
-                ballot; the Council reviews and accepts it (steward
-                pre-incorporation, Board thereafter). Convertible to membership.{" "}
-                <Link href="/apply-observer" className="text-indigo hover:underline">
-                  Apply as Observer →
-                </Link>
-              </p>
-            </div>
+              <div>
+                <dt className="display h3">Foundation membership</dt>
+                <dd>
+                  Free Associate Membership of the Verana Foundation, which owns the
+                  specifications.
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div className="tile tile-quiet reveal">
+            <h2 className="display h2">It does not give</h2>
+            <dl className="tile-list">
+              <div>
+                <dt className="display h3">Extra weight</dt>
+                <dd>
+                  A founding member has one vote, like any later one. <Rule id="NGF-TRAN-7" />
+                </dd>
+              </div>
+              <div>
+                <dt className="display h3">A second seat</dt>
+                <dd>
+                  A corporate group cannot hold two, in the current draft.{" "}
+                  <Rule id="NGF-GOV-14" />
+                </dd>
+              </div>
+              <div>
+                <dt className="display h3">A financial return</dt>
+                <dd>
+                  No token allocation and no revenue share. <Rule id="NGF-GOV-19" />
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* How admission works */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Admission</p>
-          <h2 className="display text-3xl">How admission works</h2>
-          <div className="accent-line mt-4 mb-6" />
-          <ol className="grid gap-4 max-w-3xl text-sm leading-relaxed list-decimal pl-5">
-            <li>
-              <strong>Apply</strong> — sign in (Google, GitHub, or an email
-              code), pick the sector and region that fit your organization, and
-              submit a <strong>non-binding expression of interest</strong>. No
-              document is signed; any authorized representative can do this
-              without legal review.
-            </li>
-            <li>
-              <strong>Vetting</strong> — the Membership &amp; Seats Committee
-              (the steward, pre-incorporation) runs due diligence. No
-              Foundation membership or other third-party status is required.
-            </li>
-            <li>
-              <strong>Ballot</strong> — one vote per candidate, accept or
-              refuse, by a ⅔ supermajority of seated members, in an async
-              14-day window. Admissions stop at the 25-seat cap.
-            </li>
-            <li>
-              <strong>Seated &amp; bound</strong> — once accepted, your
-              organization is named on the public record, and the binding
-              <strong> Council Membership Agreement</strong> is executed from
-              your account — reviewed by your legal team, signed by an
-              authorized signatory. A refused candidate may re-apply under
-              another sector/region.
-            </li>
-          </ol>
-          <p className="max-w-3xl text-sm text-muted leading-relaxed mt-6">
-            Bootstrap transparency: the first 3 members (2060 plus the first 2
-            vetted candidates) are designated by the steward with a published
-            rationale; from candidate #4 onward, every admission goes through
-            the peer vote. All pre-incorporation seatings are ratified at the
-            constitutive General Assembly. This admission mechanism is
-            provisional and sunsets at mainnet launch, when all Council voting
-            moves on-chain.
-          </p>
+      <section id="commitment" className="wrap band">
+        <div className="intro">
+          <h2 className="display h2">What a seat asks of you</h2>
+          <div className="stack">
+            <p>
+              These figures are not final. They take effect when the founding General
+              Assembly ratifies the framework. Members can change them later by a two-thirds
+              vote.
+            </p>
+            <p>
+              <a href={GOV_DOCS.onboardingPdf} target="_blank" rel="noopener" className="link">
+                One-page summary for your team (PDF)
+              </a>
+            </p>
+          </div>
         </div>
+        <Facts
+          rows={[
+            {
+              term: "Cost",
+              detail:
+                "No dues and no capital contribution. You pay for your own validator node, a server that helps run the network. After launch, a node budget is planned to help cover running costs. The amount is not set.",
+            },
+            {
+              term: "Term",
+              detail: "Three years, renewable. Leaving includes an orderly handover.",
+              rule: ["NGF-VAL-10", "NGF-VAL-11"],
+            },
+            {
+              term: "Liability",
+              detail:
+                "The statutes are planned to exclude members’ liability for the association’s debts.",
+            },
+            {
+              term: "The node",
+              detail:
+                "Recommended on the test network before launch. Mandatory from the public launch (mainnet), with up to 90 days to join if you are not ready. Test network node today: 4 or more CPU cores, 32 GB of RAM, a 1 TB SSD and a static IP address.",
+              rule: ["NGF-VAL-2", "NGF-VAL-3"],
+            },
+            {
+              term: "Someone to run it",
+              detail:
+                "Your own data center, colocation or cloud, disclosed publicly. You may contract an operator that runs no other member’s node, and you stay accountable.",
+              rule: ["NGF-VAL-9", "NGF-VAL-15"],
+            },
+            {
+              term: "Availability",
+              detail: "At least 95% over any 30 days. The target is 99.5%.",
+              rule: "NGF-VAL-5",
+            },
+            {
+              term: "Prompt reporting",
+              detail:
+                "A suspected key compromise within 24 hours. A material incident within 72 hours.",
+              rule: "NGF-VAL-7",
+            },
+            {
+              term: "Open-source software",
+              detail:
+                "The node runs software published under the AGPL license. If you modify it, you publish your version too. Upgrades are applied within 14 days by default.",
+              rule: ["NGF-VAL-13", "NGF-VAL-14", "NGF-VAL-8"],
+            },
+            {
+              term: "One representative",
+              detail: "The person who votes for your organization.",
+            },
+            {
+              term: "Two emergency contacts",
+              detail: "They can be reached at all times.",
+              rule: "NGF-VAL-17",
+            },
+          ]}
+        />
+        <p className="codes-note">
+          Codes link to the draft Network Governance Framework (0.4), not in force yet.
+        </p>
       </section>
 
-      {/* Pick a seat */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-3">Open seats</p>
-          <h2 className="display text-3xl">Seats at a glance</h2>
-          <div className="accent-line mt-4 mb-8" />
-          <SeatBoard compact cta={false} />
-          <div className="mt-6">
-            <Link href="/apply" className="btn btn-primary">
-              Start a candidacy →
-            </Link>
-            <p className="text-sm text-muted mt-3">
-              Pick your sector and region in the form. Pre-incorporation
-              submissions are confidential.
+      <section id="admission" className="wrap band">
+        <h2 className="display h2 head">How a seat is filled</h2>
+        <Steps
+          className="steps-row"
+          steps={[
+            {
+              title: "Apply",
+              text: "Sign in and send the form. Your application is not published.",
+            },
+            {
+              title: "Review",
+              text: "Until incorporation, the steward checks the application. After that, the Membership & Seats Committee does. The review does not admit you.",
+            },
+            {
+              title: "Ballot",
+              text: (
+                <>
+                  Seated members have up to 14 days. Two-thirds of them must accept, so a
+                  missing vote counts against you.
+                  {only && ` Today ${only} is the only member, so its vote decides alone.`} The{" "}
+                  <Link href="/news" className="link">
+                    public record
+                  </Link>{" "}
+                  shows the result with your sector and region. It names you only if you
+                  are accepted.
+                </>
+              ),
+            },
+            {
+              title: "Seat",
+              text: "Your legal team reviews the Council Membership Agreement before anyone signs. The founding General Assembly ratifies every seating made before incorporation.",
+            },
+          ]}
+        />
+      </section>
+
+      <section id="observers" className="wrap band">
+        <div className="aside-left">
+          <h2 className="display h2">If you cannot join a Swiss association</h2>
+          <div className="stack copy">
+            <p>
+              Governments and multilateral bodies in that position can take part as
+              Public-Sector Observers. Observers do not vote. Governments that can join may
+              also apply for a full seat.
+            </p>
+            <p>
+              The steward reviews the application until incorporation, and the Board
+              afterwards.
+            </p>
+            <p>
+              <Link href="/apply-observer" className="link link-block">
+                Apply as an Observer
+              </Link>
             </p>
           </div>
         </div>
       </section>
 
-      {/* Contact */}
-      <section>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <p className="text-sm text-muted">
-            Questions? Use the{" "}
-            <Link href="/contact" className="text-indigo hover:underline">
-              contact form
-            </Link>{" "}
-            (inquiry type <em>Council membership</em>).
-          </p>
-        </div>
-      </section>
+      <Closing
+        title={
+          open
+            ? `${seats.remaining} ${seats.remaining === 1 ? "seat is" : "seats are"} open`
+            : "Every seat is taken"
+        }
+        text={
+          open
+            ? "You sign in first. You must be authorized to apply for your organization."
+            : "You can still write to the Council."
+        }
+      >
+        {open && !isMember && (
+          <Link href="/apply" className="btn btn-primary">
+            Start an application
+          </Link>
+        )}
+        <Link href="/contact?topic=council-founding-member" className="btn btn-secondary">
+          Ask a question
+        </Link>
+      </Closing>
     </>
   );
 }

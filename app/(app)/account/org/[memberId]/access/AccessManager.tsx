@@ -28,10 +28,10 @@ export default function AccessManager({
   );
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-12">
       <section>
-        <h2 className="display text-xl">Add someone</h2>
-        <form action={addAction} className="space-y-1 mt-3 max-w-md">
+        <h2 className="display text-2xl">Add someone</h2>
+        <form action={addAction} className="mt-3 max-w-md">
           <input type="hidden" name="memberId" value={memberId} />
           <div className="form-field">
             <label htmlFor="access-email">
@@ -51,7 +51,7 @@ export default function AccessManager({
           </button>
         </form>
         {state.error && <p className="text-sm text-red-600 mt-2">{state.error}</p>}
-        {state.ok && <p className="text-sm text-indigo mt-2">Added.</p>}
+        {state.ok && <p className="text-sm text-green-700 mt-2">Added.</p>}
         <p className="text-xs text-muted mt-2">
           They get access by signing in with this email. Until then they&rsquo;re
           shown as <em>invited</em>.
@@ -59,7 +59,7 @@ export default function AccessManager({
       </section>
 
       <section>
-        <h2 className="display text-xl">Admins</h2>
+        <h2 className="display text-2xl">Admins</h2>
         <p className="text-sm text-muted">
           Manage this access list and the organization&rsquo;s candidacy and
           membership, plus everything a representative can do.
@@ -75,7 +75,7 @@ export default function AccessManager({
       </section>
 
       <section>
-        <h2 className="display text-xl">Representatives</h2>
+        <h2 className="display text-2xl">Representatives</h2>
         <p className="text-sm text-muted">
           Access the console, follow candidacy and seat status, and download the
           organization&rsquo;s documents. They do not manage the access list.
@@ -129,49 +129,49 @@ function EntryTable({
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted mt-3">No matches.</p>
       ) : (
-        <div className="overflow-x-auto mt-3">
-          <table className="w-full border-collapse text-sm min-w-[520px]">
+        <div className="mt-3">
+          <table className="sheet sheet-access">
             <thead>
-              <tr className="text-left text-muted">
-                <th className="p-2">Email</th>
-                <th className="p-2">Type</th>
-                <th className="p-2">Change type</th>
-                <th className="p-2">Remove</th>
+              <tr>
+                <th scope="col">Email</th>
+                <th scope="col">Type</th>
+                <th scope="col">Change type</th>
+                <th scope="col">Remove</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((e) => {
                 const locked = e.id === lockedId;
                 return (
-                  <tr key={e.id} className="border-t border-rule">
-                    <td className="p-2">
+                  <tr key={e.id}>
+                    <td className="sheet-main">
                       {e.email}
                       {e.status === "invited" && (
                         <span className="badge ml-2">invited</span>
                       )}
                     </td>
-                    <td className="p-2 text-muted">{typeLabel}</td>
-                    <td className="p-2">
+                    <td className="text-muted">{typeLabel}</td>
+                    <td>
                       <form action={changeRole}>
                         <input type="hidden" name="memberId" value={memberId} />
                         <input type="hidden" name="accessId" value={e.id} />
                         <input type="hidden" name="role" value={counterRole} />
                         <button
                           type="submit"
-                          className="text-indigo hover:underline disabled:text-muted disabled:no-underline disabled:cursor-not-allowed"
+                          className="sheet-action"
                           disabled={locked}
                         >
                           {counterLabel}
                         </button>
                       </form>
                     </td>
-                    <td className="p-2">
+                    <td>
                       <form action={removeAccess}>
                         <input type="hidden" name="memberId" value={memberId} />
                         <input type="hidden" name="accessId" value={e.id} />
                         <button
                           type="submit"
-                          className="text-indigo hover:underline disabled:text-muted disabled:no-underline disabled:cursor-not-allowed"
+                          className="sheet-action"
                           disabled={locked}
                         >
                           Remove

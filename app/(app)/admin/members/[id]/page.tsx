@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/app/lib/db";
 import { currentUser, isAdmin } from "@/app/lib/authz";
 import { PageHero, Section } from "@/app/components/PageHero";
+import { recordDate } from "@/app/lib/record-text";
 import MembershipAdminCard from "./MembershipAdminCard";
 
 export const metadata: Metadata = { title: "Member · Admin" };
@@ -33,18 +34,24 @@ export default async function AdminMemberDetail({
   return (
     <>
       <PageHero back={{ href: "/admin/members", label: "Members" }} title={member.legalName} />
-      <Section bordered={false}>
-      <h2 className="display text-xl">Member</h2>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-        <dt className="text-muted">Type</dt>
-        <dd>{member.type}</dd>
-        <dt className="text-muted">Primary email</dt>
-        <dd>{member.primaryEmail}</dd>
-        <dt className="text-muted">Jurisdiction</dt>
-        <dd>{member.jurisdiction ?? "—"}</dd>
+      <Section>
+      <h2 className="display text-2xl">Member</h2>
+      <dl className="facts">
+        <div>
+          <dt>Type</dt>
+          <dd className="capitalize">{member.type}</dd>
+        </div>
+        <div>
+          <dt>Primary email</dt>
+          <dd>{member.primaryEmail}</dd>
+        </div>
+        <div>
+          <dt>Jurisdiction</dt>
+          <dd>{member.jurisdiction ?? "Not set"}</dd>
+        </div>
       </dl>
 
-      <h2 className="display text-xl mt-8">Membership</h2>
+      <h2 className="display text-2xl mt-12">Membership</h2>
       {ms ? (
         <MembershipAdminCard
           membership={{
@@ -61,19 +68,19 @@ export default async function AdminMemberDetail({
         <p className="text-muted mt-2 text-sm">No membership (candidate).</p>
       )}
 
-      <h2 className="display text-xl mt-8">Access list</h2>
-      <ul className="mt-2 grid gap-1 text-sm">
+      <h2 className="display text-2xl mt-12">Access list</h2>
+      <ul className="lines mt-3">
         {member.access.map((a) => (
           <li key={a.id}>
-            {a.email} — {a.role}
-            {a.status === "invited" && <span className="badge ml-2">invited</span>}
+            {a.email}, {a.role}
+            {a.status === "invited" && ", invited"}
           </li>
         ))}
         {member.access.length === 0 && <li className="text-muted">None.</li>}
       </ul>
 
-      <h2 className="display text-xl mt-8">Agreement signatories</h2>
-      <ul className="mt-2 grid gap-1 text-sm">
+      <h2 className="display text-2xl mt-12">Agreement signatories</h2>
+      <ul className="lines mt-3">
         {member.agreementSignatories.map((s) => {
           const side = s.signer.memberId === member.id ? "organization" : "council";
           return (
@@ -81,13 +88,13 @@ export default async function AdminMemberDetail({
               <span>
                 {s.signerName ?? s.signer.email}{" "}
                 <span className="text-xs text-muted">
-                  ({s.signer.role} · {side})
+                  ({s.signer.role}, {side})
                 </span>
               </span>
               {s.status === "signed" ? (
                 <span className="badge badge-green">
                   Signed {s.agreementVersion}
-                  {s.signedAt ? ` · ${s.signedAt.toISOString().slice(0, 10)}` : ""}
+                  {s.signedAt ? `, ${recordDate(s.signedAt)}` : ""}
                 </span>
               ) : (
                 <span className="badge badge-amber">Pending {s.agreementVersion}</span>
@@ -97,7 +104,7 @@ export default async function AdminMemberDetail({
                   href={`/account/agreement/${member.id}?s=${s.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo hover:underline text-xs"
+                  className="link text-xs"
                 >
                   PDF ↓
                 </a>

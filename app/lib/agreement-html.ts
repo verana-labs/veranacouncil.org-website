@@ -39,7 +39,7 @@ function cells(line: string): string[] {
   return line.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 }
 
-export function markdownToHtml(markdown: string): string {
+export function markdownToHtml(markdown: string, headingOffset = 0): string {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const html: string[] = [];
 
@@ -68,7 +68,7 @@ export function markdownToHtml(markdown: string): string {
 
     const h = line.match(/^(#{1,3})\s+(.*)$/);
     if (h) {
-      const tag = `h${h[1].length}`;
+      const tag = `h${h[1].length + headingOffset}`;
       html.push(`<${tag}>${inline(h[2])}</${tag}>`);
       continue;
     }
@@ -81,7 +81,7 @@ export function markdownToHtml(markdown: string): string {
 
 /** Personalise the given template for a signer and return review-ready HTML. */
 export function renderAgreementHtml(ctx: AgreementContext, template: string): string {
-  return markdownToHtml(resolveTemplate(template, ctx));
+  return markdownToHtml(resolveTemplate(template, ctx), 3);
 }
 
 /**
@@ -91,5 +91,5 @@ export function renderAgreementHtml(ctx: AgreementContext, template: string): st
  */
 export function renderTemplateHtml(template: string): string {
   const stripped = template.replace(/<!--(?:IF:\w+|ELSE|ENDIF)-->/g, "");
-  return markdownToHtml(stripped);
+  return markdownToHtml(stripped, 3);
 }

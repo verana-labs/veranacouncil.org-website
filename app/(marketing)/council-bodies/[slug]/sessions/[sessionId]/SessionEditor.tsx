@@ -63,18 +63,18 @@ export default function SessionEditor({
 
       <div className="flex items-center gap-3">
         {status === "published" ? (
-          <span className="badge badge-indigo">Published</span>
+          <span className="badge badge-accent">Published</span>
         ) : (
           <span className="badge badge-amber">Draft</span>
         )}
         {publishedUrl && (
-          <a href={publishedUrl} rel="noopener" className="text-sm text-indigo hover:underline">
+          <a href={publishedUrl} target="_blank" rel="noopener" className="text-sm link">
             Record on GitHub ↗
           </a>
         )}
       </div>
 
-      <h2 className="display text-xl mt-8">Attendance</h2>
+      <h2 className="display text-2xl mt-8">Attendance</h2>
       <div className="mt-3 grid sm:grid-cols-2 gap-x-8 gap-y-2">
         {people.map((p) => (
           <label key={p.userId} className="flex items-center gap-2 text-sm">
@@ -98,7 +98,7 @@ export default function SessionEditor({
         />
       </div>
 
-      <h2 className="display text-xl mt-10">Minutes</h2>
+      <h2 className="display text-2xl mt-10">Minutes</h2>
       <p className="text-sm text-muted mt-1">
         Markdown. On publish this becomes
         {" "}<code>{slug}/minutes/&lt;date&gt;.md</code> in the public minutes
@@ -108,19 +108,19 @@ export default function SessionEditor({
         name="notesMd"
         defaultValue={notesMd}
         rows={18}
-        className="mt-3 w-full font-mono text-sm"
+        className="field mt-3 font-mono text-sm"
         placeholder={"## Agenda\n\n## Discussion\n\n## Decisions\n\n## Action items"}
       />
 
       {result.error && <p className="text-sm text-red-600 mt-3">{result.error}</p>}
       {result.ok && !pending && (
-        <p className="text-sm mt-3" style={{ color: "var(--color-green)" }}>
+        <p className="text-sm mt-3" style={{ color: "var(--color-green-700)" }}>
           {result.action === "publish" ? "Published." : "Draft saved."}
         </p>
       )}
       {!publishReady && (
         <p className="text-sm text-amber-700 mt-3">
-          The minutes repository isn't configured on this server — you can keep
+          The minutes repository isn't configured on this server. You can keep
           drafting, but publishing will fail until it is.
         </p>
       )}

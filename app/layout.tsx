@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "./globals.css";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
+import CookieConsent from "./components/CookieConsent";
 import Analytics from "./components/Analytics";
 import JsonLd from "./components/JsonLd";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, OG_IMAGE } from "./lib/site";
@@ -12,20 +14,20 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, OG_IMAGE } from "./lib/site";
 // We import the Font Awesome CSS ourselves (above); stop it auto-injecting.
 config.autoAddCss = false;
 
-// Inter for body, Space Grotesk for display/headings (matches the Foundation
-// platform's type system), IBM Plex Mono for code/labels.
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const inter = localFont({
+  src: "./fonts/inter.woff2",
+  weight: "400 700",
   variable: "--font-inter",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
+const sourceSerif = localFont({
+  src: "./fonts/source-serif.woff2",
+  weight: "400",
+  variable: "--font-source-serif",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -33,10 +35,10 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-ibm-plex-mono",
   display: "swap",
+  preload: false,
 });
 
-const HOME_TITLE =
-  "Verana Council: the governance body of the open public trust layer";
+const HOME_TITLE = "Verana Council: the future governing body of the Verana network";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -46,7 +48,7 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "./" },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
@@ -63,11 +65,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: SITE_URL,
+    url: "./",
     siteName: SITE_NAME,
-    title: HOME_TITLE,
-    description:
-      "One member, one vote. Authors and operates the frameworks. Sole securer of the network. Membership is free — apply for a Founding Council Seat.",
     images: [
       {
         url: OG_IMAGE,
@@ -79,18 +78,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: HOME_TITLE,
-    description: SITE_DESCRIPTION,
     images: [OG_IMAGE],
   },
 };
 
-// Browser UI tinting — matches the manifest theme_color (brand indigo), per
-// light/dark scheme.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#2e2a8f" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0d11" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#150829" },
   ],
 };
 
@@ -118,17 +113,23 @@ export default function RootLayout({
       // hydrates, so the attribute intentionally differs from the server HTML.
       // Scope hydration-mismatch suppression to this element only.
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable}`}
+      className={`${inter.variable} ${sourceSerif.variable} ${ibmPlexMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <JsonLd />
       </head>
       <body className="bg-surface text-ink">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <Analytics />
         <Nav />
-        <main>{children}</main>
+        <main id="main" className="flex-auto">
+          {children}
+        </main>
         <Footer />
+        <CookieConsent />
       </body>
     </html>
   );

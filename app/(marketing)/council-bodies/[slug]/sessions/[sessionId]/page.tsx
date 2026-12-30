@@ -5,6 +5,7 @@ import { currentUser, isAdmin } from "@/app/lib/authz";
 import { isWgLead, personName } from "@/app/lib/council-bodies";
 import { minutesConfigured, minutesUrl } from "@/app/lib/minutes";
 import SessionEditor from "./SessionEditor";
+import { PageHero, Section } from "@/app/components/PageHero";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Session record" };
@@ -54,19 +55,11 @@ export default async function SessionPage({
 
   return (
     <>
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">
-            <a href={`/council-bodies/${slug}`} className="hover:underline">
-              {session.wg.name}
-            </a>
-          </p>
-          <h1 className="display text-4xl leading-tight">Session — {day}</h1>
-          <div className="accent-line mt-6" />
-        </div>
-      </section>
-      <section>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <PageHero
+        back={{ href: `/council-bodies/${slug}`, label: session.wg.name }}
+        title={`Session, ${day}`}
+      />
+      <Section>
           <SessionEditor
             sessionId={session.id}
             slug={slug}
@@ -82,8 +75,7 @@ export default async function SessionPage({
                 : null
             }
           />
-        </div>
-      </section>
+      </Section>
     </>
   );
 }

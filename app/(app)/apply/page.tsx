@@ -4,6 +4,7 @@ import { currentUser } from "@/app/lib/authz";
 import { db } from "@/app/lib/db";
 import { SECTORS, REGIONS, SECTOR_LABELS, REGION_LABELS, loadSeatSummary } from "@/app/lib/seats";
 import ApplyForm from "./ApplyForm";
+import { PageHero, Section } from "@/app/components/PageHero";
 
 export const metadata: Metadata = { title: "Apply for a Founding Council Seat" };
 
@@ -53,28 +54,17 @@ export default async function ApplyPage({
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">Apply</p>
-          <h1 className="display text-4xl sm:text-5xl leading-tight max-w-3xl">
-            Apply for a Founding Council Seat
-          </h1>
-          <div className="accent-line mt-6" />
-          <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
-            Membership is free. Pick the sector and region that fit your
-            organization and submit a <strong>non-binding expression of
-            interest</strong> — no document to sign, nothing for legal to clear.
-            Admission is decided by a ⅔ vote of the seated members.
-            {" "}
-            {summary.seated} of {summary.cap} seats are filled.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        back={{ href: "/join", label: "What a seat involves" }}
+        title="Apply for a seat"
+        lead="You must be authorized to represent your organization."
+        limit={{
+          title: "It does not commit you",
+          text: "This is a non-binding expression of interest. Nothing is signed. If you are accepted, the binding Council Membership Agreement comes later, with time for your legal team to review it.",
+        }}
+      />
 
-      {/* Candidacy */}
-      <section>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <Section>
           {blocked ? (
             <div className="card max-w-2xl">
               <h3>
@@ -86,10 +76,10 @@ export default async function ApplyPage({
                 You belong to{" "}
                 <strong className="text-ink">{blocked.member.legalName}</strong>
                 {alreadyMember
-                  ? ", a seated Council member — an organization holds a single seat, so there's no separate seat to apply for."
-                  : ", whose candidacy is under review — one candidacy per organization at a time."}{" "}
+                  ? ", a seated Council member. An organization holds a single seat."
+                  : ", whose candidacy is under review. Each organization can have one candidacy at a time."}{" "}
                 See it in your{" "}
-                <Link href="/account" className="text-indigo hover:underline">
+                <Link href="/account" className="link">
                   account
                 </Link>
                 .
@@ -99,9 +89,8 @@ export default async function ApplyPage({
             <div className="card max-w-2xl">
               <h3>All {summary.cap} seats are filled</h3>
               <p className="text-sm text-muted leading-relaxed">
-                The Founding Council has reached its cap. You can still register
-                interest as a successor candidate via the{" "}
-                <Link href="/contact" className="text-indigo hover:underline">
+                You can still register interest as a successor candidate through the{" "}
+                <Link href="/contact" className="link">
                   contact form
                 </Link>{" "}
                 (inquiry type <em>Council membership</em>); a seat may reopen on
@@ -115,10 +104,10 @@ export default async function ApplyPage({
               prefillSector={prefillSector}
               prefillContactName={user?.name ?? undefined}
               prefill={prefill}
+              email={user?.email ?? undefined}
             />
           )}
-        </div>
-      </section>
+      </Section>
     </>
   );
 }

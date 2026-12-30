@@ -3,9 +3,12 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/app/lib/authz";
 import { db } from "@/app/lib/db";
 import { acceptThreshold } from "@/app/lib/ballots";
-import { seatLabel } from "@/app/lib/seats";
+import { recordDate } from "@/app/lib/record-text";
+import { COUNCIL_SEAT_CAP, seatText } from "@/app/lib/seats";
 import { votableMemberIds } from "@/app/lib/voting";
 import VoteButtons from "./VoteButtons";
+import { PageHero, Section } from "@/app/components/PageHero";
+import { SeatRing } from "@/app/components/SeatRing";
 
 export const metadata: Metadata = { title: "Admission ballots" };
 
@@ -26,24 +29,13 @@ export default async function BallotsPage() {
 
   return (
     <>
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">Console</p>
-          <h1 className="display text-4xl sm:text-5xl leading-tight max-w-3xl">
-            Admission ballots
-          </h1>
-          <div className="accent-line mt-6" />
-          <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
-            One ballot per candidate, accept or refuse — a ⅔ supermajority of
-            seated members admits. This provisional mechanism assembles the
-            initial Council before mainnet; at mainnet launch all Council voting
-            moves on-chain.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        back={{ href: "/account", label: "Your account" }}
+        title="Admission ballots"
+        lead="One ballot per candidate, to accept or refuse. Two-thirds of seated members must accept. From mainnet launch, Council votes move to the network itself."
+      />
 
-      <section>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid gap-6 max-w-3xl">
+      <Section>
           {ballots.length === 0 && (
             <p className="text-muted">No admission ballots yet.</p>
           )}
@@ -58,43 +50,49 @@ export default async function BallotsPage() {
                 !b.votes.some((v) => v.memberId === id),
             );
             return (
-              <div key={b.id} className="card">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`badge ${open ? "badge-indigo" : ""}`}>
-                    {open ? "Open" : `Closed — ${b.outcome}`}
+              <div key={b.id} className="record-row">
+                <div>
+                  <span className={`badge ${open ? "badge-accent" : ""}`}>
+                    {open ? "Open" : `Closed: ${b.outcome}`}
                   </span>
-                  <span className="badge">
-                    {accepts} accept · {refuses} refuse · threshold {threshold}/{b.electorate}
-                  </span>
-                </div>
-                <h3 className="mt-2">{b.candidacy.member.legalName}</h3>
-                <p className="text-sm font-mono">
-                  {seatLabel(b.candidacy.sector, b.candidacy.region)}
-                </p>
-                <p className="text-sm text-muted mt-1">
-                  {open
-                    ? `Window closes ${b.closesAt.toISOString().slice(0, 10)}`
-                    : `Closed ${b.closedAt?.toISOString().slice(0, 10) ?? ""}`}
-                </p>
-                {open && myPending.length > 0 && (
-                  <VoteButtons ballotId={b.id} memberIds={myPending} />
-                )}
-                {open && voterIds.length > 0 && myPending.length === 0 && (
-                  <p className="text-sm text-muted mt-2">
-                    Your organization&rsquo;s vote has been cast (votes are final).
+                  <p className="mt-1 text-muted">
+                    {open
+                      ? `Closes on ${recordDate(b.closesAt)}`
+                      : b.closedAt && recordDate(b.closedAt)}
                   </p>
-                )}
+                  <SeatRing
+                    cap={COUNCIL_SEAT_CAP}
+                    seated={b.electorate}
+                    votes={accepts}
+                    className="seat-ring-small"
+                  />
+                </div>
+                <div>
+                  <h2 className="display h3">{b.candidacy.member.legalName}</h2>
+                  <p className="mt-1">{seatText(b.candidacy.sector, b.candidacy.region)}</p>
+                  <p className="mt-1 text-muted">
+                    {accepts} accept, {refuses} refuse. {threshold} of {b.electorate} needed
+                    to accept.
+                  </p>
+                  {open && myPending.length > 0 && (
+                    <VoteButtons ballotId={b.id} memberIds={myPending} />
+                  )}
+                  {open && voterIds.length > 0 && myPending.length === 0 && (
+                    <p className="mt-2 text-muted">
+                      Your organization&rsquo;s vote has been cast. Votes are final.
+                    </p>
+                  )}
+                </div>
               </div>
             );
           })}
           {voterIds.length === 0 && ballots.length > 0 && (
-            <p className="text-sm text-muted">
+            <p className="mt-6 text-muted">
               Ballots are decided by the voting representatives of seated
               members; this view is read-only for you.
             </p>
           )}
-        </div>
-      </section>
+      </Section>
     </>
   );
 }

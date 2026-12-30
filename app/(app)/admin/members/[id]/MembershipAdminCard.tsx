@@ -9,6 +9,7 @@ import {
   MEMBERSHIP_STATUS_LABEL,
   type MembershipStatus,
 } from "./transitions";
+import { recordDate } from "@/app/lib/record-text";
 import {
   DEPARTURE_REASONS,
   DEPARTURE_REASON_LABEL,
@@ -26,14 +27,14 @@ export type AdminMembership = {
 };
 
 const STATUS_BADGE: Record<string, string> = {
-  active: "badge-indigo",
+  active: "badge-accent",
   pending: "badge-amber",
   suspended: "badge-red",
   ended: "badge-red",
 };
 
 const titleize = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
+const day = (iso: string | null) => (iso ? recordDate(new Date(iso)) : "Not set");
 
 export default function MembershipAdminCard({ membership: m }: { membership: AdminMembership }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,10 +92,10 @@ export default function MembershipAdminCard({ membership: m }: { membership: Adm
   }
 
   return (
-    <div ref={rootRef} className="card relative mt-2 max-w-md">
+    <div ref={rootRef} className="card relative mt-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="badge badge-purple">{titleize(m.track)}</span>
+          <span className="badge badge-solid">{titleize(m.track)}</span>
           <span className={`badge ${STATUS_BADGE[m.status] ?? ""}`}>{titleize(m.status)}</span>
         </div>
 
@@ -106,14 +107,14 @@ export default function MembershipAdminCard({ membership: m }: { membership: Adm
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((o) => !o)}
-              className="px-1.5 py-1 rounded hover:bg-rule/50 text-muted"
+              className="px-1.5 py-1 hover:bg-rule/50 text-muted"
             >
               <FontAwesomeIcon icon={faEllipsisVertical} />
             </button>
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-3 top-10 z-20 w-48 rounded-lg border border-rule bg-elevated py-1 shadow-lg text-sm"
+                className="absolute right-3 top-10 z-20 w-48 border border-rule bg-elevated py-1 shadow-lg text-sm"
               >
                 {targets.map((t) => (
                   <button
@@ -137,7 +138,7 @@ export default function MembershipAdminCard({ membership: m }: { membership: Adm
 
       {/* Inline panel: reason + published rationale before committing an exit. */}
       {panel && (
-        <div className="mt-3 grid gap-2 rounded-lg border border-rule p-3 text-sm">
+        <div className="mt-3 grid gap-2 border border-rule p-3 text-sm">
           {panel === "ended" && (
             <label className="grid gap-1">
               <span className="font-medium text-ink">Reason</span>
@@ -202,17 +203,21 @@ export default function MembershipAdminCard({ membership: m }: { membership: Adm
 
       {error && !panel && <p className="mt-2 text-xs text-red-600">{error}</p>}
 
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dl className="facts">
         {m.admission && (
-          <>
-            <dt className="text-muted">Admission</dt>
+          <div>
+            <dt>Admission</dt>
             <dd>{titleize(m.admission)}</dd>
-          </>
+          </div>
         )}
-        <dt className="text-muted">Seated</dt>
-        <dd>{day(m.seatedAt)}</dd>
-        <dt className="text-muted">Ratified</dt>
-        <dd>{day(m.ratifiedAt)}</dd>
+        <div>
+          <dt>Seated</dt>
+          <dd>{day(m.seatedAt)}</dd>
+        </div>
+        <div>
+          <dt>Ratified</dt>
+          <dd>{day(m.ratifiedAt)}</dd>
+        </div>
       </dl>
     </div>
   );

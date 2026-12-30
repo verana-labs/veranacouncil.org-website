@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { recordDate } from "@/app/lib/record-text";
 import { vetCandidacy, openBallot, designateSeed, withdrawCandidacy } from "./actions";
 
 export type AdminCandidacy = {
@@ -50,19 +51,21 @@ export default function CandidacyRow({
     <div className="card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="badge">{STATUS_LABEL[c.status] ?? c.status}</span>
-        {c.completedAt && (
-          <span className="badge">queued {c.completedAt.slice(0, 10)}</span>
-        )}
-        {c.ballotCloses && (
-          <span className="badge badge-indigo">closes {c.ballotCloses.slice(0, 10)}</span>
-        )}
+        <span className="text-sm text-muted">
+          {[
+            c.completedAt && `In the queue since ${recordDate(new Date(c.completedAt))}`,
+            c.ballotCloses && `closes on ${recordDate(new Date(c.ballotCloses))}`,
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        </span>
       </div>
-      <h3 className="mt-2">
-        <Link href={`/admin/members/${c.memberId}`} className="hover:underline">
+      <h2 className="mt-2">
+        <Link href={`/admin/members/${c.memberId}`} className="record-link">
           {c.memberName}
         </Link>
-      </h3>
-      <p className="text-sm font-mono">{c.seat}</p>
+      </h2>
+      <p className="text-sm">{c.seat}</p>
       <p className="text-sm text-muted">{c.memberEmail}</p>
 
       <div className="flex flex-wrap gap-3 mt-3">
@@ -111,7 +114,7 @@ export default function CandidacyRow({
               `Withdraw ${c.memberName}'s candidacy? It is removed from the seat board and the pipeline. Use this for abandoned or erroneous candidacies.`,
             ) && run(() => withdrawCandidacy(c.id))
           }
-          className="text-sm text-red-600 hover:underline ml-auto self-center"
+          className="sheet-action self-center text-red-600"
         >
           Withdraw
         </button>

@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
-import { faEnvelope, faCircleCheck } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck } from "@fortawesome/free-solid-svg-icons";
 
 function GoogleLogo() {
   return (
@@ -54,7 +54,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
     if (res.url.includes("error=")) {
       setPending(false);
       setCode("");
-      setError("That code is invalid or has expired — try again or resend.");
+      setError("That code is invalid or has expired. Try again or resend.");
       return;
     }
     window.location.href = callbackUrl;
@@ -64,7 +64,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
     return (
       <div className="py-2">
         <div className="text-center">
-          <FontAwesomeIcon icon={faCircleCheck} className="text-indigo text-3xl" />
+          <FontAwesomeIcon icon={faCircleCheck} className="text-ink text-3xl" />
           <p className="text-sm text-muted mt-3">
             We emailed a 6-digit code to{" "}
             <strong className="text-ink">{email}</strong>.
@@ -88,7 +88,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             placeholder="000000"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            className="w-full rounded border border-rule bg-surface px-3 py-2 text-center text-2xl tracking-[0.4em] font-mono"
+            className="field text-center text-2xl tracking-[0.4em] font-mono"
             aria-label="Sign-in code"
           />
           {error && <p className="text-sm text-red-600 text-center">{error}</p>}
@@ -103,7 +103,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
         <div className="flex justify-between text-xs text-muted mt-3">
           <button
             type="button"
-            className="hover:text-indigo underline-offset-2 hover:underline"
+            className="hover:text-ink underline-offset-2 hover:underline"
             onClick={() => {
               setSent(false);
               setCode("");
@@ -115,7 +115,7 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
           </button>
           <button
             type="button"
-            className="hover:text-indigo underline-offset-2 hover:underline disabled:opacity-50"
+            className="hover:text-ink underline-offset-2 hover:underline disabled:opacity-50"
             disabled={pending || resent}
             onClick={async () => {
               await sendCode();
@@ -153,24 +153,22 @@ export default function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       </div>
 
       <form
-        className="flex flex-col gap-2"
+        className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
           void sendCode();
         }}
       >
-        <div className="relative">
-          <FontAwesomeIcon
-            icon={faEnvelope}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm"
-          />
+        <div className="form-field !mb-0">
+          <label htmlFor="login-email">Email address</label>
           <input
+            id="login-email"
             type="email"
             required
             placeholder="you@example.com"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border border-rule bg-surface pl-9 pr-3 py-2 text-sm"
           />
         </div>
         <button type="submit" className="btn btn-primary w-full" disabled={pending}>

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import CountrySelect from "@/app/components/CountrySelect";
 import { applyObserver, type ObserverApplyState } from "./actions";
 
 export default function ObserverApplyForm({
   prefillContactName,
   prefill,
+  email,
 }: {
   prefillContactName?: string;
   prefill?: {
@@ -17,6 +18,7 @@ export default function ObserverApplyForm({
     registeredAddress: string | null;
     website: string | null;
   } | null;
+  email?: string;
 }) {
   const [state, formAction, pending] = useActionState<ObserverApplyState, FormData>(
     applyObserver,
@@ -25,53 +27,38 @@ export default function ObserverApplyForm({
   const [hasLogo, setHasLogo] = useState(false);
 
   return (
-    <form action={formAction} className="grid gap-8 max-w-2xl">
-      <div className="card">
-        <p className="tag mb-2">Observer application</p>
-        <p className="text-sm text-muted leading-relaxed">
-          A <strong>non-binding</strong> application to participate as a{" "}
-          <strong>Public-Sector Observer</strong> — attendance and voice, no vote,
-          no seat. No document is signed and your organization is not committed.
-          The Council reviews it; once accepted you&rsquo;re listed and your
-          representatives can take part in the Council bodies.
-        </p>
-      </div>
-
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className="grid gap-8 max-w-[41.25rem]"
+    >
       <fieldset className="grid gap-1">
-        <SectionHeading tag="Your organization" title="Tell us who is applying" />
+        <SectionHeading title="Your organization" />
         <Field
-          label="Organization legal name"
+          label="Legal name"
           name="legalName"
           required
           defaultValue={prefill?.legalName ?? ""}
           placeholder="Ministry of …"
         />
-        <Field
-          label="Entity type"
-          name="entityType"
-          placeholder="government agency / multilateral body / …"
-          defaultValue={prefill?.entityType ?? ""}
-        />
-        <Labeled label="Country / jurisdiction" required>
-          <CountrySelect name="jurisdiction" required defaultValue={prefill?.jurisdiction ?? ""} />
+        <Labeled label="Country / jurisdiction" htmlFor="jurisdiction" required>
+          <CountrySelect id="jurisdiction" name="jurisdiction" required defaultValue={prefill?.jurisdiction ?? ""} />
         </Labeled>
-        <Field
-          label="Registered address"
-          name="registeredAddress"
-          defaultValue={prefill?.registeredAddress ?? ""}
-        />
         <Field
           label="Website"
           name="website"
-          type="url"
-          placeholder="https://example.gov"
+          inputMode="url"
+          placeholder="example.gov"
           defaultValue={prefill?.website ?? ""}
         />
-        <LogoField hasLogo={hasLogo} onPick={setHasLogo} />
       </fieldset>
 
-      <fieldset className="grid gap-1 border-t border-rule pt-8">
-        <SectionHeading tag="Contact" title="Who should we talk to?" />
+      <fieldset className="mt-6 grid gap-1">
+        <SectionHeading title="You" />
         <Field
           label="Your name"
           name="contactName"
@@ -81,15 +68,33 @@ export default function ObserverApplyForm({
         <Field label="Your role / title" name="contactRole" placeholder="Director of …" />
       </fieldset>
 
-      <fieldset className="grid gap-3 border-t border-rule pt-8">
-        <SectionHeading tag="Submit" title="Apply as Observer" />
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="logoDisplayConsent" className="mt-1" />
-          <span>
-            The logo may be displayed on veranacouncil.org once the organization
-            is accepted and listed.
-          </span>
-        </label>
+      <details className="disclosure">
+        <summary>Optional details: entity type, address, logo</summary>
+        <div className="grid gap-1 pt-3 pb-4">
+          <Field
+            label="Entity type"
+            name="entityType"
+            placeholder="government agency / multilateral body / …"
+            defaultValue={prefill?.entityType ?? ""}
+          />
+          <Field
+            label="Registered address"
+            name="registeredAddress"
+            defaultValue={prefill?.registeredAddress ?? ""}
+          />
+          <LogoField hasLogo={hasLogo} onPick={setHasLogo} />
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="logoDisplayConsent" className="mt-1" />
+            <span>
+              The logo may be displayed on veranacouncil.org once the organization
+              is accepted and listed.
+            </span>
+          </label>
+        </div>
+      </details>
+
+      <fieldset className="mt-6 grid gap-3">
+        <SectionHeading title="Confirm and send" />
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="socialAnnouncementConsent" className="mt-1" />
           <span>
@@ -107,26 +112,25 @@ export default function ObserverApplyForm({
           </span>
         </label>
 
-        {state.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}
 
-        <div>
+        <div className="mt-3">
           <button type="submit" disabled={pending} className="btn btn-primary">
-            {pending ? "Submitting…" : "Submit observer application"}
+            {pending ? "Sending…" : "Send application"}
           </button>
         </div>
-        <p className="text-xs text-muted">
-          Pre-incorporation submissions are confidential.
+        <p className="text-sm text-muted">
+          {email && `We will write to ${email}. `}Applications sent before
+          incorporation are confidential.
         </p>
       </fieldset>
     </form>
   );
 }
 
-/** Section header (tag + display title), in a <legend> for the fieldset. */
-function SectionHeading({ tag, title }: { tag: string; title: string }) {
+function SectionHeading({ title }: { title: string }) {
   return (
     <legend className="grid gap-3 mb-5">
-      <span className="tag">{tag}</span>
       <span className="display text-2xl text-ink">{title}</span>
     </legend>
   );
@@ -165,7 +169,7 @@ function LogoField({
             setPreview(file ? URL.createObjectURL(file) : null);
           }}
         />
-        <p className="hint">SVG, PNG, WebP or JPG — max 1 MB.</p>
+        <p className="hint">SVG, PNG, WebP or JPG, max 1 MB.</p>
       </div>
       {preview && (
         <div className="flex items-center gap-3">
@@ -173,10 +177,10 @@ function LogoField({
           <img
             src={preview}
             alt="Logo preview"
-            className="h-16 w-16 object-contain rounded border border-rule bg-surface p-1"
+            className="h-16 w-16 object-contain border border-rule bg-white p-1"
           />
           <p className="text-xs text-muted">
-            Preview — shown at small sizes, so check it stays legible.
+            Preview. Logos are shown at small sizes, so check it stays legible.
           </p>
         </div>
       )}
@@ -187,7 +191,7 @@ function LogoField({
 
 function Req() {
   return (
-    <span className="text-indigo" aria-hidden="true">
+    <span className="text-red-600" aria-hidden="true">
       *
     </span>
   );
@@ -195,17 +199,20 @@ function Req() {
 
 function Labeled({
   label,
+  htmlFor,
   required,
   children,
 }: {
   label: string;
+  htmlFor: string;
   required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className="form-field">
-      <label>
-        {label} {required && <Req />}
+      <label htmlFor={htmlFor}>
+        {label}{" "}
+        {required ? <Req /> : <span className="opt">(optional)</span>}
       </label>
       {children}
     </div>
@@ -219,6 +226,7 @@ function Field({
   placeholder,
   defaultValue,
   type = "text",
+  inputMode,
 }: {
   label: string;
   name: string;
@@ -226,16 +234,19 @@ function Field({
   placeholder?: string;
   defaultValue?: string;
   type?: string;
+  inputMode?: "url";
 }) {
   return (
     <div className="form-field">
       <label htmlFor={name}>
-        {label} {required && <Req />}
+        {label}{" "}
+        {required ? <Req /> : <span className="opt">(optional)</span>}
       </label>
       <input
         id={name}
         name={name}
         type={type}
+        inputMode={inputMode}
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue}

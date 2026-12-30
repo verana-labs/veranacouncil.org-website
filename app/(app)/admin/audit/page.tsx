@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/app/lib/db";
 import { currentUser, isAdmin } from "@/app/lib/authz";
+import { recordDate } from "@/app/lib/record-text";
 import { PageHero, Section } from "@/app/components/PageHero";
 
 export const metadata: Metadata = { title: "Audit log · Admin" };
@@ -22,37 +23,35 @@ export default async function AdminAuditPage() {
         title="Audit log"
         lead="The 100 most recent admin actions."
       />
-      <Section bordered={false}>
+      <Section>
         {actions.length === 0 ? (
           <p className="text-muted">Nothing logged yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm min-w-[640px]">
+          <table className="sheet">
             <thead>
-              <tr className="text-left text-muted">
-                <th className="p-2">When</th>
-                <th className="p-2">Actor</th>
-                <th className="p-2">Action</th>
-                <th className="p-2">Target</th>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Action</th>
+                <th scope="col">Target</th>
               </tr>
             </thead>
             <tbody>
               {actions.map((a) => (
-                <tr key={a.id} className="border-t border-rule">
-                  <td className="p-2 text-muted whitespace-nowrap">
-                    {a.at.toISOString().slice(0, 16).replace("T", " ")}
+                <tr key={a.id}>
+                  <td className="text-muted">
+                    {recordDate(a.at)}, {a.at.toISOString().slice(11, 16)} UTC
                   </td>
-                  <td className="p-2 text-muted">{a.actorEmail}</td>
-                  <td className="p-2">{a.action}</td>
-                  <td className="p-2 text-muted">
+                  <td className="text-muted" data-label="Actor">{a.actorEmail}</td>
+                  <td className="sheet-main">{a.action}</td>
+                  <td className="text-muted" data-label="Target">
                     {a.targetType}
-                    {a.targetId ? ` · ${a.targetId.slice(0, 8)}` : ""}
+                    {a.targetId ? `, ${a.targetId.slice(0, 8)}` : ""}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          </div>
         )}
       </Section>
     </>

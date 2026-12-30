@@ -69,11 +69,11 @@ function LeadsEditor({ wg }: { wg: AdminWg }) {
   }
 
   return (
-    <div className="mt-3 border-t border-rule pt-3">
+    <div className="mt-5">
       <p className="text-sm text-muted mb-2">Leads</p>
       {wg.leads.length === 0 && wg.leadInvites.length === 0 ? (
         <p className="text-sm text-muted">
-          None yet — assign at least one lead.
+          None yet. Assign at least one lead.
         </p>
       ) : (
         <ul className="space-y-1">
@@ -101,7 +101,7 @@ function LeadsEditor({ wg }: { wg: AdminWg }) {
               <span className="badge badge-amber">Invited</span>
               <button
                 type="button"
-                className="text-indigo hover:underline text-xs"
+                className="link text-xs"
                 disabled={pending}
                 onClick={() => onInviteAction(() => resendInvite(wg.id, i.id))}
               >
@@ -120,14 +120,14 @@ function LeadsEditor({ wg }: { wg: AdminWg }) {
           ))}
         </ul>
       )}
-      <form action={addAction} className="mt-2 flex items-center gap-2">
+      <form action={addAction} className="mt-2 flex max-w-md items-center gap-2">
         <input type="hidden" name="wgId" value={wg.id} />
         <input
           name="email"
           type="email"
           required
           placeholder="lead@example.org"
-          className="text-sm flex-1 min-w-0"
+          className="field text-sm flex-1"
         />
         <button type="submit" className="btn text-sm" disabled={adding}>
           {adding ? "Adding…" : "Add lead"}
@@ -137,12 +137,12 @@ function LeadsEditor({ wg }: { wg: AdminWg }) {
         <p className="text-sm text-red-600 mt-2">{state.error ?? removeError}</p>
       )}
       {!state.error && state.ok && state.message && !adding && (
-        <p className="text-sm mt-2" style={{ color: "var(--color-green)" }}>
+        <p className="text-sm mt-2" style={{ color: "var(--color-green-700)" }}>
           {state.message}
         </p>
       )}
       {inviteNote && !pending && (
-        <p className="text-sm mt-2" style={{ color: "var(--color-green)" }}>
+        <p className="text-sm mt-2" style={{ color: "var(--color-green-700)" }}>
           {inviteNote}
         </p>
       )}
@@ -188,14 +188,9 @@ export default function WorkingGroupAdminCard({ wg }: { wg: AdminWg }) {
     <div
       ref={rootRef}
       className="wg-tile relative"
-      style={{
-        borderLeftWidth: 4,
-        borderLeftColor: enabled ? "var(--color-green)" : "#9ca3af",
-        opacity: enabled ? 1 : 0.85,
-      }}
     >
       {editing ? (
-        <form action={onSave} className="space-y-1">
+        <form action={onSave}>
           <input type="hidden" name="id" value={wg.id} />
           <div className="form-field">
             <label htmlFor={`name-${wg.id}`}>Name</label>
@@ -243,16 +238,18 @@ export default function WorkingGroupAdminCard({ wg }: { wg: AdminWg }) {
       ) : (
         <>
           <div className="flex items-start justify-between gap-3">
-            <p className="display text-lg text-ink">{wg.name}</p>
+            <div>
+              <p className="display text-lg text-ink">{wg.name}</p>
+              <span className="badge mt-2">{requires}</span>
+            </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="badge">{requires}</span>
               <button
                 type="button"
                 aria-label="Council body actions"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((o) => !o)}
-                className="px-1.5 py-1 rounded hover:bg-rule/50 text-muted"
+                className="px-1.5 py-1 hover:bg-rule/50 text-muted"
               >
                 <FontAwesomeIcon icon={faEllipsisVertical} />
               </button>
@@ -260,7 +257,7 @@ export default function WorkingGroupAdminCard({ wg }: { wg: AdminWg }) {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-3 top-11 z-20 w-52 rounded-lg border border-rule bg-elevated py-1 shadow-lg text-sm"
+                  className="absolute right-3 top-11 z-20 w-52 border border-rule bg-elevated py-1 shadow-lg text-sm"
                 >
                   <button
                     type="button"
@@ -298,29 +295,35 @@ export default function WorkingGroupAdminCard({ wg }: { wg: AdminWg }) {
 
           {wg.description && <p className="text-sm text-muted mt-1">{wg.description}</p>}
 
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-muted">Page</dt>
-            <dd className="truncate">
-              <a href={`/council-bodies/${wg.slug}`} className="text-indigo hover:underline">
-                /council-bodies/{wg.slug}
-              </a>
-            </dd>
-            <dt className="text-muted">External link</dt>
-            <dd className="truncate">
-              <a href={wg.link} target="_blank" rel="noopener noreferrer" className="text-indigo hover:underline">
-                {wg.link} ↗
-              </a>
-            </dd>
-            <dt className="text-muted">Show on home page</dt>
-            <dd>{wg.showOnHome ? "Yes" : "No"}</dd>
-            <dt className="text-muted">State</dt>
-            <dd>
-              <span className={`badge ${enabled ? "badge-indigo" : ""}`}>
-                {enabled ? "Enabled" : "Disabled"}
-              </span>
-            </dd>
-            <dt className="text-muted">Priority</dt>
-            <dd>{wg.priority}</dd>
+          <dl className="facts">
+            <div>
+              <dt>Page</dt>
+              <dd>
+                <a href={`/council-bodies/${wg.slug}`} className="link">
+                  /council-bodies/{wg.slug}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>External link</dt>
+              <dd>
+                <a href={wg.link} target="_blank" rel="noopener noreferrer" className="link">
+                  {wg.link}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Show on home page</dt>
+              <dd>{wg.showOnHome ? "Yes" : "No"}</dd>
+            </div>
+            <div>
+              <dt>State</dt>
+              <dd>{enabled ? "Enabled" : "Disabled"}</dd>
+            </div>
+            <div>
+              <dt>Priority</dt>
+              <dd>{wg.priority}</dd>
+            </div>
           </dl>
 
           <LeadsEditor wg={wg} />

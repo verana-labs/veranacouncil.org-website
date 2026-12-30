@@ -29,6 +29,11 @@ export async function effectiveMemberships(userId: string) {
   });
 }
 
+export async function visitorIsMember() {
+  const user = await currentUser();
+  return !!user?.id && (await effectiveMemberships(user.id)).length > 0;
+}
+
 /** Whether the user is a `manager` of the given Member. */
 export async function isManagerOf(userId: string, memberId: string) {
   const link = await db.userMember.findUnique({

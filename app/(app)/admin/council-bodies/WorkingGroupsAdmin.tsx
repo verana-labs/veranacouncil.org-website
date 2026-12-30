@@ -41,10 +41,10 @@ export default function WorkingGroupsAdmin({ groups }: { groups: AdminWg[] }) {
   );
 
   return (
-    <div className="grid gap-10">
+    <div className="grid grid-cols-1 gap-10">
       <section>
-        <h2 className="display text-xl">Add a council body</h2>
-        <form action={createAction} className="space-y-1 max-w-xl mt-3">
+        <h2 className="display text-2xl">Add a council body</h2>
+        <form action={createAction} className="max-w-xl mt-3">
           <div className="form-field">
             <label htmlFor="wg-name">
               Name <span className="req">*</span>
@@ -82,7 +82,7 @@ export default function WorkingGroupsAdmin({ groups }: { groups: AdminWg[] }) {
             <input type="checkbox" name="showOnHome" /> Show on home page
           </label>
           {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-          {state.ok && <p className="text-sm text-indigo">Created.</p>}
+          {state.ok && <p className="text-sm text-green-700">Created.</p>}
           <button type="submit" className="btn btn-primary w-fit" disabled={pending}>
             {pending ? "Adding…" : "Add"}
           </button>
@@ -91,7 +91,7 @@ export default function WorkingGroupsAdmin({ groups }: { groups: AdminWg[] }) {
 
       <section>
         <div className="flex items-center justify-between gap-4">
-          <h2 className="display text-xl">Council Bodies</h2>
+          <h2 className="display text-2xl">Council Bodies</h2>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -107,7 +107,7 @@ export default function WorkingGroupsAdmin({ groups }: { groups: AdminWg[] }) {
             {groups.length === 0 ? "None yet." : "No enabled council bodies."}
           </p>
         ) : (
-          <div className="mt-4 space-y-4">
+          <div className="mt-4">
             {visible.map((wg) => (
               <WorkingGroupAdminCard key={wg.id} wg={wg} />
             ))}

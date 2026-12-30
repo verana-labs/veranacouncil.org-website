@@ -1,0 +1,40 @@
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .hero-title {
+    font-size: clamp(2.625rem, 1.2rem + 5.4vw, 5rem);
+    line-height: 1.03;
+    letter-spacing: -0.032em;
+  }
+  .h1 {
+    font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+    line-height: 1.07;
+    letter-spacing: -0.028em;
+  }
+  .h2 {
+    font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.5rem);
+    line-height: 1.14;
+  }
+  .h3 {
+    font-size: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);
+    line-height: 1.28;
+    letter-spacing: -0.014em;
+  }
+  .lead {
+    max-width: 38rem;
+    color: var(--color-muted);
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .copy {
+    max-width: 36rem;
+    text-wrap: pretty;
+  }
+}

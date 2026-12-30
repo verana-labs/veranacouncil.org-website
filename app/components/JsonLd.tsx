@@ -13,8 +13,7 @@ import {
 // drift.
 //
 // The Council is a non-profit Swiss Verein "in formation, stewarded by 2060 OÜ",
-// so we describe it as an NGO without asserting a registered legal form, and
-// credit the steward via `parentOrganization`.
+// so we describe it as an NGO without asserting a registered legal form.
 export default function JsonLd() {
   const graph = {
     "@context": "https://schema.org",
@@ -28,14 +27,8 @@ export default function JsonLd() {
         logo: `${SITE_URL}/assets/img/verana-logo.svg`,
         image: `${SITE_URL}${OG_IMAGE}`,
         description: SITE_DESCRIPTION,
-        foundingDate: "2025",
-        slogan: "The governance body of the open public trust layer",
+        slogan: "The Council that will govern the Verana network",
         sameAs: [...SOCIAL_LINKS],
-        parentOrganization: {
-          "@type": "Organization",
-          name: "2060 OÜ",
-          url: "https://2060.io",
-        },
       },
       {
         "@type": "WebSite",

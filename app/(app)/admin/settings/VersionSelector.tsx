@@ -17,7 +17,7 @@ export default function VersionSelector({ options }: { options: Option[] }) {
   }
 
   return (
-    <form action={formAction} className="mt-2 space-y-1 max-w-xl">
+    <form action={formAction} className="mt-2 max-w-xl">
       <div className="form-field">
         <label htmlFor="version-filename">Version</label>
         <select id="version-filename" name="filename" defaultValue="" required>
@@ -26,14 +26,14 @@ export default function VersionSelector({ options }: { options: Option[] }) {
           </option>
           {options.map((o) => (
             <option key={o.filename} value={o.filename} disabled={!o.selectable}>
-              {o.filename} — {o.note}
+              {o.filename}: {o.note}
             </option>
           ))}
         </select>
       </div>
 
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-      {state.ok && <p className="text-sm text-indigo">Activated — this is now the active version.</p>}
+      {state.ok && <p className="text-sm text-green-700">Activated. This is now the active version.</p>}
 
       <button type="submit" className="btn btn-primary w-fit" disabled={pending || !anySelectable}>
         {pending ? "Activating…" : "Make this the Active version"}

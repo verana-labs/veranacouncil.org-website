@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/app/lib/db";
 import { currentUser, isAdmin } from "@/app/lib/authz";
 import { PageHero, Section } from "@/app/components/PageHero";
+import { recordDate } from "@/app/lib/record-text";
 import AdminAllowlist from "./AdminAllowlist";
 
 export const metadata: Metadata = { title: "Admins · Admin" };
@@ -22,14 +23,14 @@ export default async function AdminAdminsPage() {
         title="Admins"
         lead="Anyone whose verified email is on this list has full Council-admin access. This is the only grant of admin rights."
       />
-      <Section bordered={false}>
+      <Section>
         <AdminAllowlist
           currentEmail={(user.email ?? "").toLowerCase()}
           entries={entries.map((e) => ({
             id: e.id,
             email: e.email,
             addedByUserId: e.addedByUserId,
-            addedAt: e.addedAt.toISOString().slice(0, 16).replace("T", " "),
+            addedAt: recordDate(e.addedAt),
           }))}
         />
       </Section>

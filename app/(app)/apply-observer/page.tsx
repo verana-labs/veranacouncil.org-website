@@ -3,6 +3,7 @@ import Link from "next/link";
 import { currentUser } from "@/app/lib/authz";
 import { db } from "@/app/lib/db";
 import ObserverApplyForm from "./ObserverApplyForm";
+import { PageHero, Section } from "@/app/components/PageHero";
 
 export const metadata: Metadata = { title: "Apply as a Public-Sector Observer" };
 
@@ -44,27 +45,18 @@ export default async function ApplyObserverPage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">Observer</p>
-          <h1 className="display text-4xl sm:text-5xl leading-tight max-w-3xl">
-            Apply as a Public-Sector Observer
-          </h1>
-          <div className="accent-line mt-6" />
-          <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
-            Membership is free. Observers are sovereigns and multilateral bodies
-            that participate <strong>without a seat or vote</strong> — attendance
-            and voice. Submit a <strong>non-binding application</strong>; the
-            Council reviews and accepts it. There&rsquo;s no sector, region, or
-            ballot.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        back={{ href: "/join", label: "What a seat involves" }}
+        title="Apply as a Public-Sector Observer"
+        lead="For governments and multilateral bodies that cannot join a Swiss association. This application is non-binding, and nothing is signed. Once accepted, you are listed and your representatives can take part in the Council bodies."
+        limit={{
+          title: "Observers do not vote",
+          text: "They can attend and speak. They hold no seat and run no validator.",
+        }}
+      />
 
       {/* Application */}
-      <section>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <Section>
           {blocked ? (
             <div className="card max-w-2xl">
               <h3>
@@ -78,20 +70,31 @@ export default async function ApplyObserverPage() {
                 You belong to{" "}
                 <strong className="text-ink">{blocked.member.legalName}</strong>.
                 See it in your{" "}
-                <Link href="/account" className="text-indigo hover:underline">
+                <Link href="/account" className="link">
                   account
                 </Link>
                 .
               </p>
             </div>
           ) : (
-            <ObserverApplyForm
-              prefillContactName={user?.name ?? undefined}
-              prefill={prefill}
-            />
+            <>
+              {!user && (
+                <p className="copy mb-10">
+                  <strong>Sign in before you fill this in.</strong> The form cannot
+                  be saved without an account.{" "}
+                  <Link href="/login?callbackUrl=/apply-observer" className="link">
+                    Sign in
+                  </Link>
+                </p>
+              )}
+              <ObserverApplyForm
+                prefillContactName={user?.name ?? undefined}
+                prefill={prefill}
+                email={user?.email ?? undefined}
+              />
+            </>
           )}
-        </div>
-      </section>
+      </Section>
     </>
   );
 }

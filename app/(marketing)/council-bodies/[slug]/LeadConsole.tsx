@@ -2,7 +2,6 @@
 
 import { useActionState, useState, useTransition } from "react";
 import type { Person } from "@/app/components/PersonAvatars";
-import PersonAvatars from "@/app/components/PersonAvatars";
 import {
   addLead,
   cancelMeeting,
@@ -104,13 +103,13 @@ export default function LeadConsole({
   }
 
   return (
-    <div className="mt-6 grid gap-12 lg:grid-cols-2">
+    <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-12 lg:grid-cols-2">
       {/* Schedule */}
       <div>
         <h3 className="display text-lg">Meeting schedule</h3>
         {!calendarReady && (
           <p className="text-sm text-amber-700 mt-2">
-            Google Calendar isn't configured on this server — schedules save,
+            Google Calendar isn't configured on this server: schedules save,
             but no invitations go out until it is.
           </p>
         )}
@@ -119,7 +118,7 @@ export default function LeadConsole({
             <p className="text-red-600">Calendar sync failed: {schedule.syncError}</p>
             <button
               type="button"
-              className="btn text-sm mt-2"
+              className="btn btn-secondary text-sm mt-2"
               disabled={pending}
               onClick={() => run(() => retrySync(wgId))}
             >
@@ -129,11 +128,15 @@ export default function LeadConsole({
         )}
         {schedule?.syncedAt && !schedule.syncError && (
           <p className="text-sm text-muted mt-2">
-            In sync with Google Calendar — participants are invited automatically.
+            In sync with Google Calendar. Participants are invited automatically.
           </p>
         )}
 
-        <form action={saveAction} className="space-y-1 mt-4 max-w-md">
+        <form
+          key={schedule && `${schedule.startsAt} ${schedule.timezone} ${schedule.rrule}`}
+          action={saveAction}
+          className="mt-4 max-w-md"
+        >
           <input type="hidden" name="wgId" value={wgId} />
           <div className="form-field">
             <label htmlFor="wg-firstAt">First (or reference) meeting</label>
@@ -184,8 +187,8 @@ export default function LeadConsole({
             <p className="text-sm text-red-600">{saveState.error}</p>
           )}
           {saveState.ok && !saving && (
-            <p className="text-sm" style={{ color: "var(--color-green)" }}>
-              Schedule saved and synced — invitations are on their way.
+            <p className="text-sm" style={{ color: "var(--color-green-700)" }}>
+              Schedule saved and synced. Invitations are on their way.
             </p>
           )}
           <div className="flex gap-2 pt-1">
@@ -195,7 +198,7 @@ export default function LeadConsole({
             {schedule && (
               <button
                 type="button"
-                className="btn text-sm"
+                className="btn btn-secondary text-sm"
                 disabled={pending}
                 onClick={() => {
                   if (confirm("Remove the schedule? The recurring meeting is cancelled for all participants.")) {
@@ -211,27 +214,27 @@ export default function LeadConsole({
 
         {schedule && occurrences.length > 0 && (
           <div className="mt-8">
-            <h4 className="font-medium">Upcoming meetings</h4>
+            <h4 className="display text-lg">Upcoming meetings</h4>
             <p className="text-sm text-muted mt-1">
-              Cancel a single date (e.g. nobody can attend) — it's removed from
+              Cancel a single date (for example if nobody can attend). It's removed from
               everyone's calendar; restoring puts it back.
             </p>
             <input
               type="text"
-              className="mt-3 text-sm w-full max-w-sm"
+              className="field mt-3 max-w-md"
               placeholder="Optional cancellation note"
               value={cancelNote}
               onChange={(e) => setCancelNote(e.target.value)}
             />
-            <ul className="mt-2 space-y-2">
+            <ul className="lines mt-3">
               {occurrences.map((o) => (
-                <li key={o.startIso} className="flex items-center justify-between gap-3 text-sm">
+                <li key={o.startIso} className="action-row">
                   <span className={o.cancelled ? "line-through text-muted" : ""}>
                     {o.label}
                   </span>
                   <button
                     type="button"
-                    className="btn text-sm"
+                    className="sheet-action"
                     disabled={pending}
                     onClick={() =>
                       run(() =>
@@ -253,14 +256,13 @@ export default function LeadConsole({
       {/* People */}
       <div>
         <h3 className="display text-lg">Leads</h3>
-        <ul className="mt-3 space-y-2">
+        <ul className="lines mt-3">
           {leads.map((l) => (
-            <li key={l.userId} className="flex items-center gap-2 text-sm">
-              <PersonAvatars people={[l]} size={24} />
-              <span className="flex-1">{l.name}</span>
+            <li key={l.userId} className="action-row">
+              <span>{l.name}</span>
               <button
                 type="button"
-                className="btn text-sm"
+                className="sheet-action"
                 disabled={pending}
                 onClick={() => run(() => removeLead(wgId, l.userId))}
               >
@@ -269,16 +271,16 @@ export default function LeadConsole({
             </li>
           ))}
         </ul>
-        <form action={addAction} className="mt-3 flex items-center gap-2 max-w-sm">
+        <form action={addAction} className="mt-3 flex items-center gap-2 max-w-md">
           <input type="hidden" name="wgId" value={wgId} />
           <input
             name="email"
             type="email"
             required
             placeholder="Add a lead by email"
-            className="text-sm flex-1 min-w-0"
+            className="field flex-1"
           />
-          <button type="submit" className="btn text-sm" disabled={adding}>
+          <button type="submit" className="btn btn-secondary text-sm" disabled={adding}>
             {adding ? "Adding…" : "Add"}
           </button>
         </form>
@@ -288,7 +290,7 @@ export default function LeadConsole({
         </p>
         {addState.error && <p className="text-sm text-red-600 mt-2">{addState.error}</p>}
         {addState.ok && addState.message && !adding && (
-          <p className="text-sm mt-2" style={{ color: "var(--color-green)" }}>
+          <p className="text-sm mt-2" style={{ color: "var(--color-green-700)" }}>
             {addState.message}
           </p>
         )}
@@ -297,14 +299,13 @@ export default function LeadConsole({
         {participants.length === 0 ? (
           <p className="text-sm text-muted mt-2">Nobody has joined yet.</p>
         ) : (
-          <ul className="mt-3 space-y-2">
+          <ul className="lines mt-3">
             {participants.map((p) => (
-              <li key={p.userId} className="flex items-center gap-2 text-sm">
-                <PersonAvatars people={[p]} size={24} />
-                <span className="flex-1">{p.name}</span>
+              <li key={p.userId} className="action-row">
+                <span>{p.name}</span>
                 <button
                   type="button"
-                  className="btn text-sm"
+                  className="sheet-action"
                   disabled={pending}
                   onClick={() => run(() => removeParticipant(wgId, p.userId))}
                 >
@@ -314,16 +315,16 @@ export default function LeadConsole({
             ))}
           </ul>
         )}
-        <form action={inviteAction} className="mt-3 flex items-center gap-2 max-w-sm">
+        <form action={inviteAction} className="mt-3 flex items-center gap-2 max-w-md">
           <input type="hidden" name="wgId" value={wgId} />
           <input
             name="email"
             type="email"
             required
             placeholder="Invite a participant by email"
-            className="text-sm flex-1 min-w-0"
+            className="field flex-1"
           />
-          <button type="submit" className="btn text-sm" disabled={inviting}>
+          <button type="submit" className="btn btn-secondary text-sm" disabled={inviting}>
             {inviting ? "Inviting…" : "Invite"}
           </button>
         </form>
@@ -336,7 +337,7 @@ export default function LeadConsole({
           <p className="text-sm text-red-600 mt-2">{inviteState.error}</p>
         )}
         {inviteState.ok && inviteState.message && !inviting && (
-          <p className="text-sm mt-2" style={{ color: "var(--color-green)" }}>
+          <p className="text-sm mt-2" style={{ color: "var(--color-green-700)" }}>
             {inviteState.message}
           </p>
         )}
@@ -348,16 +349,16 @@ export default function LeadConsole({
               Invited by email; they join the body automatically once their
               Council membership is active.
             </p>
-            <ul className="mt-3 space-y-2">
+            <ul className="lines mt-3">
               {invites.map((i) => (
-                <li key={i.id} className="flex items-center gap-2 text-sm">
-                  <span className="flex-1 min-w-0 truncate">{i.email}</span>
-                  <span className={`badge ${i.role === "lead" ? "badge-indigo" : ""}`}>
+                <li key={i.id} className="action-row">
+                  <span>{i.email}</span>
+                  <span className={`badge ${i.role === "lead" ? "badge-accent" : ""}`}>
                     {i.role}
                   </span>
                   <button
                     type="button"
-                    className="btn text-sm"
+                    className="sheet-action"
                     disabled={pending}
                     onClick={() => run(() => resendInvite(wgId, i.id))}
                   >
@@ -365,7 +366,7 @@ export default function LeadConsole({
                   </button>
                   <button
                     type="button"
-                    className="btn text-sm"
+                    className="sheet-action"
                     disabled={pending}
                     onClick={() => run(() => revokeInvite(wgId, i.id))}
                   >

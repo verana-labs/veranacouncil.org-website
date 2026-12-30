@@ -11,11 +11,10 @@ export const SITE_NAME = "Verana Council";
 export const LEGAL_NAME = "Verana Council Association";
 
 export const SITE_DESCRIPTION =
-  "The Verana Council Association authors and operates the governance frameworks of the Verana network and is the sole body that governs and secures it. Non-profit Swiss Verein, in formation, stewarded by 2060 OÜ. Founding Council recruitment open through Q4 2026.";
+  "The Verana Council will govern the Verana network, and its members will run the validators that secure it. Up to 25 organizations, one vote each. A non-profit Swiss association in formation, stewarded by 2060 OÜ.";
 
-// Default OpenGraph / Twitter image (1200×630, raster). Social scrapers ignore
-// SVG, so this points at the rasterized JPG (built from og-default.svg).
-export const OG_IMAGE = "/assets/img/og-default.jpg";
+// Default OpenGraph / Twitter image (1200×630, raster). Social scrapers ignore SVG.
+export const OG_IMAGE = "/assets/img/og-council.jpg";
 
 // Google Analytics 4 measurement ID. Shared with verana.io / the Foundation
 // site. Overridable via the NEXT_PUBLIC_GA_ID build-time env var so a

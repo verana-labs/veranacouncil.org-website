@@ -61,23 +61,23 @@ export default function UserMenu({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
         className="block h-8 w-8 rounded-full overflow-hidden ring-1 ring-rule"
       >
         {user.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={user.image} alt="" className="h-8 w-8 object-cover" />
         ) : (
-          <span className="grid h-8 w-8 place-items-center bg-purple text-white text-xs font-semibold">
+          <span aria-hidden="true" className="grid h-8 w-8 place-items-center bg-ink text-surface text-xs font-semibold">
             {avatarLabel(user.name, user.email)}
           </span>
         )}
+        <span className="sr-only">Account menu</span>
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-56 rounded-lg border border-rule bg-surface shadow-lg py-1 text-sm z-50"
+          className="absolute right-0 mt-2 w-56 border border-rule bg-surface shadow-lg py-1 text-sm z-50"
         >
           <div className="px-3 py-2">
             <div className="text-xs text-muted">Signed in as</div>

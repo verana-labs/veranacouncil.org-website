@@ -1,26 +1,30 @@
 import type { Metadata } from "next";
+import { LegalContents } from "@/app/components/LegalContents";
+import { PageHero } from "@/app/components/PageHero";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How the Verana Council Association (in formation, represented by 2060 OÜ) collects, uses, and retains personal data on veranacouncil.org — accounts, candidacies, ballots — and your rights under the GDPR.",
+    "How the Verana Council Association (in formation, represented by 2060 OÜ) collects, uses, and retains personal data on veranacouncil.org (accounts, candidacies, ballots), and your rights under the GDPR.",
 };
+
+const SECTIONS = [
+  { id: "data-controller", label: "Data controller" },
+  { id: "what-we-collect-and-why", label: "What we collect and why" },
+  { id: "cookies-and-analytics", label: "Cookies and analytics" },
+  { id: "processors-and-where-data-goes", label: "Processors and where data goes" },
+  { id: "how-long-we-keep-it", label: "How long we keep it" },
+  { id: "your-rights", label: "Your rights" },
+  { id: "changes", label: "Changes" },
+];
 
 export default function PrivacyPage() {
   return (
     <>
-      <section className="border-b border-rule">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <p className="tag mb-4">Legal</p>
-          <h1 className="display text-4xl sm:text-5xl">Privacy Policy</h1>
-          <div className="accent-line mt-6" />
-          <p className="text-xs tracking-wider uppercase text-muted mt-8">
-            <strong className="text-ink">Last updated.</strong> 2026-06-19
-          </p>
-        </div>
-      </section>
+      <PageHero title="Privacy Policy" lead="Last updated on 30 December 2026" />
 
-      <article className="prose-body max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <article className="wrap console-band split legal">
+        <div className="prose-body">
         <p>
           This page explains what personal data the{" "}
           <strong>Verana Council Association (in formation)</strong>,
@@ -31,21 +35,21 @@ export default function PrivacyPage() {
           hosts <strong>member accounts</strong>, the{" "}
           <strong>candidacy application and e-signature flow</strong>, the{" "}
           <strong>provisional admission-ballot mechanism</strong>, and a{" "}
-          <strong>public member directory and record</strong> — this policy
+          <strong>public member directory and record</strong>. This policy
           covers all of them, plus the contact form and cookies. Membership is
           free: the site collects no payments.
         </p>
         <p>
           We do not sell data and do not run ad targeting or remarketing. We
           collect what you give us to operate your candidacy or membership,
-          what sign-in providers necessarily share with us, and — with your
-          consent — aggregate usage measurements.
+          what sign-in providers necessarily share with us and, with your
+          consent, aggregate usage measurements.
         </p>
 
-        <h2>Data controller</h2>
+        <h2 id="data-controller">Data controller</h2>
         <p>
           The Verana Council Association is in formation. Until incorporation,
-          the data controller is <strong>2060 OÜ</strong>, Ahtri tn 12, 10151
+          the data controller is <strong>2060 OÜ</strong>, Narva mnt 5, 10117
           Tallinn, Estonia (registry 16853041), acting as the Council&rsquo;s
           steward; thereafter the incorporated Verein (at which point the Swiss
           FADP applies alongside the GDPR and the Swiss FDPIC becomes a
@@ -55,7 +59,7 @@ export default function PrivacyPage() {
           <em>&ldquo;Legal:&rdquo;</em>.
         </p>
 
-        <h2>What we collect and why</h2>
+        <h2 id="what-we-collect-and-why">What we collect and why</h2>
 
         <h3>Accounts and sign-in</h3>
         <ul>
@@ -64,7 +68,7 @@ export default function PrivacyPage() {
             account key, with your name and avatar if provided by a sign-in
             provider. Sign-in works via Google, GitHub, or a one-time code we
             email you; with OAuth we receive only your basic profile and
-            verified email — never your password.
+            verified email, never your password.
           </li>
           <li>
             <strong>Session.</strong> A strictly necessary, encrypted session
@@ -74,7 +78,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           <strong>Legal basis.</strong> Performance of a contract (GDPR Art.
-          6(1)(b)) — operating your account.
+          6(1)(b)), to operate your account.
         </p>
 
         <h3>Candidacies, membership agreements, and e-signatures</h3>
@@ -91,8 +95,8 @@ export default function PrivacyPage() {
             the binding Council Membership Agreement, we record the
             signer&rsquo;s name and title, timestamp, agreement version and
             document hash, and the <strong>IP address and browser user-agent</strong>{" "}
-            at signing — kept as evidence that the agreement was validly
-            executed — plus the personalised signed PDF.
+            at signing, kept as evidence that the agreement was validly
+            executed, plus the personalised signed PDF.
           </li>
           <li>
             <strong>Organization access lists.</strong> Org managers may add
@@ -119,7 +123,7 @@ export default function PrivacyPage() {
             <strong>The public record.</strong> Candidacies, ballot outcomes
             (counts, not per-member choices), seatings, observer acceptances,
             seed-designation rationales, and published minutes appear on{" "}
-            <a href="/news">/news</a> by design — transparency is part of how
+            <a href="/news">/news</a> by design: transparency is part of how
             the Council works. Personal data of representatives is not
             published; meeting minutes name attendees as institutional
             representatives.
@@ -172,15 +176,15 @@ export default function PrivacyPage() {
           logs (IP, user-agent) serve security and rate limiting only.
         </p>
 
-        <h2>Cookies and analytics</h2>
+        <h2 id="cookies-and-analytics">Cookies and analytics</h2>
         <p>
           The only cookie required by the site is the{" "}
           <strong>strictly necessary session cookie</strong> for signed-in
           users. For analytics we use <strong>Google Analytics 4</strong>{" "}
           (Google Ireland Ltd.) to measure aggregate page traffic. It is
           consent-gated: a banner offers <strong>Accept all</strong> or{" "}
-          <strong>Essential only</strong>, and the Google Analytics tag loads —
-          and its cookies are set — <strong>only after you select &ldquo;Accept
+          <strong>Essential only</strong>, and the Google Analytics tag loads
+          and sets its cookies <strong>only after you select &ldquo;Accept
           all&rdquo;</strong>; choosing &ldquo;Essential only&rdquo; (or making
           no choice) loads nothing. The lawful basis is your{" "}
           <strong>consent</strong> (GDPR Art. 6(1)(a)), which you can withdraw
@@ -190,19 +194,19 @@ export default function PrivacyPage() {
           <a href="/cookies">cookie policy</a>.
         </p>
 
-        <h2>Processors and where data goes</h2>
+        <h2 id="processors-and-where-data-goes">Processors and where data goes</h2>
         <ul>
           <li>
-            <strong>Google (Analytics)</strong> — Google Analytics 4, only after
+            <strong>Google (Analytics)</strong>: Google Analytics 4, only after
             you consent to analytics. Aggregate traffic measurement; no profile
             data is shared.
           </li>
           <li>
-            <strong>Google / GitHub</strong> — only if you choose them for
+            <strong>Google / GitHub</strong>: only if you choose them for
             sign-in.
           </li>
           <li>
-            <strong>Our email provider</strong> — delivery of transactional
+            <strong>Our email provider</strong>: delivery of transactional
             email.
           </li>
           <li>
@@ -216,38 +220,38 @@ export default function PrivacyPage() {
           third-party marketing platform receives your data.
         </p>
 
-        <h2>How long we keep it</h2>
+        <h2 id="how-long-we-keep-it">How long we keep it</h2>
         <ul>
           <li>
-            <strong>Account and member records</strong> — for the life of the
+            <strong>Account and member records</strong>: for the life of the
             candidacy/membership and up to 24 months after it ends, then
             deleted or anonymized except where retention below applies.
           </li>
           <li>
-            <strong>Signed agreements and ballot records</strong> — up to{" "}
+            <strong>Signed agreements and ballot records</strong>: up to{" "}
             <strong>10 years</strong>, to evidence the contract and the
             association&rsquo;s decisions (the public record itself is
             permanent by design).
           </li>
           <li>
-            <strong>Signature evidence</strong> (IP, user-agent at signing) —
+            <strong>Signature evidence</strong> (IP, user-agent at signing):
             kept with the signed agreement.
           </li>
           <li>
-            <strong>One-time sign-in codes</strong> — 10 minutes;{" "}
-            <strong>spam/abuse logs</strong> — up to 30 days.
+            <strong>One-time sign-in codes</strong>: 10 minutes;{" "}
+            <strong>spam/abuse logs</strong>: up to 30 days.
           </li>
           <li>
-            <strong>Contact-form correspondence</strong> — up to 24 months from
+            <strong>Contact-form correspondence</strong>: up to 24 months from
             the last interaction.
           </li>
           <li>
-            <strong>Analytics</strong> — minimum provider retention; aggregate
+            <strong>Analytics</strong>: minimum provider retention; aggregate
             reports contain no identifiers.
           </li>
         </ul>
 
-        <h2>Your rights</h2>
+        <h2 id="your-rights">Your rights</h2>
         <p>Under the GDPR, you may:</p>
         <ul>
           <li>access the personal data we hold about you;</li>
@@ -258,13 +262,13 @@ export default function PrivacyPage() {
           <li>receive a portable copy of the data you gave us;</li>
           <li>
             withdraw consent at any time (e.g. remove your logo or ask to be
-            unlisted from <a href="/members">/members</a>) — without affecting
+            unlisted from <a href="/members">/members</a>), without affecting
             prior processing;
           </li>
           <li>
-            lodge a complaint with a supervisory authority — while stewarded by
-            2060 OÜ, the{" "}
-            <a href="https://www.aki.ee/en" rel="noopener">
+            lodge a complaint with a supervisory authority. While stewarded by
+            2060 OÜ, this is the{" "}
+            <a href="https://www.aki.ee/en" target="_blank" rel="noopener">
               Estonian Data Protection Inspectorate
             </a>
             .
@@ -279,13 +283,15 @@ export default function PrivacyPage() {
           days.
         </p>
 
-        <h2>Changes</h2>
+        <h2 id="changes">Changes</h2>
         <p>
           We update this page when our practices change. The{" "}
           <em>Last updated</em> date reflects the most recent change; prior
           submissions remain governed by the version in force when they were
           sent.
         </p>
+        </div>
+        <LegalContents sections={SECTIONS} />
       </article>
     </>
   );

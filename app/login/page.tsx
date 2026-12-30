@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { PublicTop } from "@/app/components/PublicTop";
+import { localPath } from "@/app/lib/local-path";
 import LoginForm from "./LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -6,35 +9,40 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ callbackUrl?: string }>;
+  searchParams: Promise<{ callbackUrl?: string | string[] }>;
 }) {
-  const { callbackUrl } = await searchParams;
+  const callbackUrl = localPath((await searchParams).callbackUrl, "/account");
+  const applying = callbackUrl.startsWith("/apply");
+  const observing = callbackUrl.startsWith("/apply-observer");
+
   return (
-    <div className="flex justify-center px-4 py-16 sm:py-24">
-      <div className="w-full max-w-sm">
-        <div className="card">
-          <div className="flex justify-center mb-5">
-            <svg width="40" height="38" viewBox="0 0 54 52" aria-hidden="true">
-              <path
-                fill="var(--color-ink)"
-                d="M26.9932 51.6972L5.805 11.0977L2.91263 16.2161L0 10.6048L5.98725 0L26.9932 40.2483L47.9993 0L54 10.6217L51.0773 16.2161L48.1849 11.0977L26.9932 51.6972Z"
-              />
-              <path
-                fill="var(--color-ink)"
-                d="M13.696 0L26.9935 25.4637L39.9367 0H13.696Z"
-              />
-            </svg>
-          </div>
-          <h1 className="display text-2xl text-center">Sign in</h1>
-          <p className="text-sm text-muted text-center mt-1 mb-6">
-            Continue to your Verana Council account — passwordless.
-          </p>
-          <LoginForm callbackUrl={callbackUrl ?? "/account"} />
-        </div>
-        <p className="text-center text-xs text-muted mt-4">
-          New here? Signing in creates your account.
-        </p>
+    <PublicTop
+      title="Sign in"
+      lead={
+        applying
+          ? "Sign in to start your application."
+          : "Your first sign-in creates an account. An account is not a seat."
+      }
+      limit={
+        applying
+          ? {
+              title: "Signing in is not applying",
+              text: (
+                <>
+                  The application is non-binding, and nothing is signed. Your first sign-in
+                  creates an account.{" "}
+                  <Link href={observing ? "/join#observers" : "/join"} className="link">
+                    {observing ? "What Observers do" : "What a seat involves"}
+                  </Link>
+                </>
+              ),
+            }
+          : undefined
+      }
+    >
+      <div className="login-form">
+        <LoginForm callbackUrl={callbackUrl} />
       </div>
-    </div>
+    </PublicTop>
   );
 }

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { currentUser, effectiveMemberships } from "@/app/lib/authz";
 import { db } from "@/app/lib/db";
-import { seatLabel } from "@/app/lib/seats";
+import { seatText } from "@/app/lib/seats";
+import { recordDate } from "@/app/lib/record-text";
 import { isAgreementSigningEnabled } from "@/app/lib/settings";
 import {
   loadAgreementSigning,
@@ -12,17 +13,18 @@ import {
 } from "@/app/lib/agreement-signing";
 import MembershipCard from "@/app/components/MembershipCard";
 import MembershipAgreementCard from "@/app/components/MembershipAgreementCard";
+import { PageHero, Section } from "@/app/components/PageHero";
 
 export const metadata: Metadata = { title: "Your account" };
 
 const CANDIDACY_LABEL: Record<string, string> = {
-  applied: "Submitted — awaiting vetting",
-  signed: "Submitted — vetting underway",
-  queued: "Queued — awaiting an admission ballot",
+  applied: "Submitted, awaiting vetting",
+  signed: "Submitted, vetting underway",
+  queued: "Queued, awaiting an admission ballot",
   ballot_open: "Admission ballot open",
-  accepted: "Accepted — seated",
+  accepted: "Accepted and seated",
   refused: "Refused",
-  lapsed: "Lapsed — the seat was taken",
+  lapsed: "Lapsed: the seat was taken",
   withdrawn: "Withdrawn",
 };
 
@@ -32,7 +34,7 @@ const CANDIDACY_BADGE: Record<string, string> = {
   applied: "badge-amber",
   signed: "badge-amber",
   queued: "badge-amber",
-  ballot_open: "badge-indigo",
+  ballot_open: "badge-accent",
   accepted: "badge-green",
   refused: "badge-red",
   lapsed: "",
@@ -40,9 +42,9 @@ const CANDIDACY_BADGE: Record<string, string> = {
 };
 
 const VALIDATOR_LABEL: Record<string, string> = {
-  none: "not started",
-  in_progress: "in progress",
-  online: "online",
+  none: "Not started",
+  in_progress: "In progress",
+  online: "Online",
 };
 
 export default async function AccountPage() {
@@ -120,15 +122,10 @@ export default async function AccountPage() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <p className="tag mb-4">Console</p>
-          <h1 className="display text-4xl sm:text-5xl leading-tight max-w-3xl">
-            Your account
-          </h1>
-          <div className="accent-line mt-6" />
-          <p className="mt-8 text-lg text-muted max-w-2xl leading-relaxed">
+      <PageHero
+        title="Your account"
+        lead={
+          <>
             {user?.name || user?.email ? (
               <>
                 Signed in as{" "}
@@ -136,106 +133,82 @@ export default async function AccountPage() {
               </>
             ) : null}
             Your candidacies, seat, and the organizations you act for.
-          </p>
-        </div>
-      </section>
+          </>
+        }
+      />
 
       {isVoter && (
-        <section className="border-b border-rule">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="card max-w-2xl">
-              <h3>Admission ballots</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                {openBallots > 0
-                  ? `${openBallots} admission ballot${openBallots > 1 ? "s" : ""} open — your organization's vote is part of the ⅔ threshold.`
-                  : "No admission ballots are open right now."}
-              </p>
-              <Link href="/account/ballots" className="text-indigo hover:underline text-sm">
-                Open the ballot list →
-              </Link>
-            </div>
-          </div>
-        </section>
+        <Section>
+          <h2 className="display section-title">Admission ballots</h2>
+          <p>
+            {openBallots > 0
+              ? `${openBallots} admission ballot${openBallots > 1 ? "s" : ""} open. Your organization's vote is part of the two-thirds threshold.`
+              : "No admission ballots are open right now."}
+          </p>
+          <p className="mt-4">
+            <Link href="/account/ballots" className="link link-block">
+              Open the ballot list
+            </Link>
+          </p>
+        </Section>
       )}
 
       {links.length === 0 ? (
-        <section>
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div className="card max-w-2xl">
-              <h3>No candidacy yet</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                You&rsquo;re not part of any organization yet. Ask your
-                organization&rsquo;s admin to add your email, or{" "}
-                <Link href="/members" className="text-indigo hover:underline">
-                  pick an open seat and apply →
-                </Link>
-              </p>
-            </div>
-          </div>
-        </section>
+        <Section>
+          <h2 className="display section-title">No candidacy yet</h2>
+          <p className="copy">
+            You&rsquo;re not part of any organization yet. Ask your
+            organization&rsquo;s admin to add your email, or{" "}
+            <Link href="/join" className="link">
+              see what a seat involves and apply
+            </Link>
+            .
+          </p>
+        </Section>
       ) : (
         <>
-          {/* Seat record */}
-          {seats.length > 0 && (
-            <section className="border-b border-rule">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <p className="tag mb-3">Seat</p>
-                <h2 className="display text-3xl">Your Council seat</h2>
-                <div className="accent-line mt-4 mb-8" />
-                <div className="grid sm:grid-cols-2 gap-6 max-w-4xl">
-                  {seats.map((m) => (
-                    <div key={m.id} className="card">
-                      <h3>{m.member.legalName}</h3>
-                      <dl className="text-sm text-muted grid gap-1 mt-2">
-                        <div>
-                          <dt className="inline font-medium text-ink">Seat: </dt>
-                          <dd className="inline font-mono">
-                            {m.sector && m.region ? seatLabel(m.sector, m.region) : "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="inline font-medium text-ink">Seated: </dt>
-                          <dd className="inline">
-                            {m.seatedAt?.toISOString().slice(0, 10) ?? "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="inline font-medium text-ink">
-                            Testnet validator:{" "}
-                          </dt>
-                          <dd className="inline">
-                            {VALIDATOR_LABEL[m.testnetValidator ?? "none"]}{" "}
-                            <span className="text-xs">
-                              (expected during the formation period — the
-                              readiness step for the genesis validator set)
-                            </span>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="inline font-medium text-ink">Validator term: </dt>
-                          <dd className="inline">
-                            {m.termStart
-                              ? `${m.termStart.toISOString().slice(0, 10)} → ${m.termEnd?.toISOString().slice(0, 10) ?? "…"}`
-                              : "activates at mainnet"}
-                          </dd>
-                        </div>
-                      </dl>
-                    </div>
-                  ))}
+          {seats.map((m) => (
+            <Section key={m.id}>
+              <h2 className="display section-title">
+                Your Council seat, {m.member.legalName}
+              </h2>
+              <dl className="status mt-0">
+                <div>
+                  <dt>Seat</dt>
+                  <dd>
+                    {m.sector && m.region ? seatText(m.sector, m.region) : "Not set"}
+                  </dd>
                 </div>
-              </div>
-            </section>
-          )}
+                <div>
+                  <dt>Seated</dt>
+                  <dd>{m.seatedAt ? recordDate(m.seatedAt) : "Not set"}</dd>
+                </div>
+                <div>
+                  <dt>Testnet validator</dt>
+                  <dd>{VALIDATOR_LABEL[m.testnetValidator ?? "none"]}</dd>
+                  <dd className="text-muted">
+                    Expected during the formation period, the readiness step for the
+                    genesis validator set.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Validator term</dt>
+                  <dd>
+                    {m.termStart
+                      ? `${recordDate(m.termStart)} to ${m.termEnd ? recordDate(m.termEnd) : "an open date"}`
+                      : "Activates at mainnet"}
+                  </dd>
+                </div>
+              </dl>
+            </Section>
+          ))}
 
           {/* Membership Agreement (binding) — bilateral, multi-party signing.
               A manager designates the org's signers; each designated person and
               each council signatory signs their own slot. */}
           {agreementCards.length > 0 && (
-            <section className="border-b border-rule">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <p className="tag mb-3">Membership Agreement</p>
-                <h2 className="display text-3xl">The binding agreement</h2>
-                <div className="accent-line mt-4 mb-8" />
+            <Section>
+              <h2 className="display section-title">The binding agreement</h2>
                 <div className="grid gap-6">
                   {agreementCards.map((a) => (
                     <MembershipAgreementCard
@@ -253,18 +226,14 @@ export default async function AccountPage() {
                     />
                   ))}
                 </div>
-              </div>
-            </section>
+            </Section>
           )}
 
           {/* Council countersignatures — other members' agreements awaiting this
               user's council-side signature. */}
           {counterCards.length > 0 && (
-            <section className="border-b border-rule">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <p className="tag mb-3">Council countersignatures</p>
-                <h2 className="display text-3xl">Agreements awaiting your signature</h2>
-                <div className="accent-line mt-4 mb-8" />
+            <Section>
+              <h2 className="display section-title">Agreements awaiting your signature</h2>
                 <div className="grid gap-6">
                   {counterCards.map((a) => (
                     <MembershipAgreementCard
@@ -282,55 +251,47 @@ export default async function AccountPage() {
                     />
                   ))}
                 </div>
-              </div>
-            </section>
+            </Section>
           )}
 
           {/* Candidacies */}
           {candidacies.length > 0 && (
-            <section className="border-b border-rule">
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-                <p className="tag mb-3">Candidacy</p>
-                <h2 className="display text-3xl">Your candidacies</h2>
-                <div className="accent-line mt-4 mb-8" />
-                <div className="grid sm:grid-cols-2 gap-6 max-w-4xl">
-                  {candidacies.map((c) => (
-                    <div key={c.id} className="card">
-                      <h3>{c.member.legalName}</h3>
-                      <p className="text-sm font-mono mt-1">
-                        {seatLabel(c.sector, c.region)}
-                      </p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span className={`badge ${CANDIDACY_BADGE[c.status] ?? ""}`}>
-                          {CANDIDACY_LABEL[c.status] ?? c.status}
-                        </span>
-                        {c.status === "ballot_open" && c.ballot && (
-                          <span className="text-xs text-muted">
-                            closes {c.ballot.closesAt.toISOString().slice(0, 10)}
-                          </span>
-                        )}
-                      </div>
+            <Section>
+              <h2 className="display section-title">Your candidacies</h2>
+              <ul>
+                {candidacies.map((c) => (
+                  <li key={c.id} className="record-row">
+                    <h3 className="font-medium">{c.member.legalName}</h3>
+                    <div>
+                      <p>{seatText(c.sector, c.region)}</p>
                       {(c.status === "lapsed" || c.status === "refused") && (
-                        <p className="text-sm mt-2">
-                          <Link href="/apply" className="text-indigo hover:underline">
-                            Re-apply →
+                        <p className="mt-2">
+                          <Link href="/apply" className="link link-block">
+                            Apply again
                           </Link>
                         </p>
                       )}
                     </div>
-                  ))}
-                </div>
-              </div>
-            </section>
+                    <div>
+                      <span className={`badge ${CANDIDACY_BADGE[c.status] ?? ""}`}>
+                        {CANDIDACY_LABEL[c.status] ?? c.status}
+                      </span>
+                      {c.status === "ballot_open" && c.ballot && (
+                        <p className="mt-1 text-muted">
+                          Closes on {recordDate(c.ballot.closesAt)}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Section>
           )}
 
           {/* Organizations */}
-          <section>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-              <p className="tag mb-3">Organizations</p>
-              <h2 className="display text-3xl">Organizations you belong to</h2>
-              <div className="accent-line mt-4 mb-10" />
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <Section>
+            <h2 className="display section-title">Organizations you belong to</h2>
+            <div>
                 {links.map((l) => (
                   <MembershipCard
                     key={l.id}
@@ -367,9 +328,8 @@ export default async function AccountPage() {
                     })()}
                   />
                 ))}
-              </div>
             </div>
-          </section>
+          </Section>
         </>
       )}
     </>

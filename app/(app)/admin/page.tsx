@@ -1,62 +1,41 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faUsers,
-  faUserCheck,
-  faDiagramProject,
-  faUserShield,
-  faGear,
-  faClockRotateLeft,
-  type IconDefinition,
-} from "@fortawesome/free-solid-svg-icons";
 import { currentUser, isAdmin } from "@/app/lib/authz";
 import { PageHero, Section } from "@/app/components/PageHero";
 
 export const metadata: Metadata = { title: "Admin" };
 
-const FEATURES: {
-  href: string;
-  label: string;
-  description: string;
-  icon: IconDefinition;
-}[] = [
+const FEATURES: { href: string; label: string; description: string }[] = [
   {
     href: "/admin/members",
     label: "Members",
     description: "Browse members and memberships, and open signed agreements.",
-    icon: faUsers,
   },
   {
     href: "/admin/candidacies",
     label: "Candidacies",
-    description: "Vetting, the FIFO queues, ballots, and seed designations.",
-    icon: faUserCheck,
+    description: "Checks, queue, ballots and steward designations.",
   },
   {
     href: "/admin/council-bodies",
     label: "Bodies & committees",
     description: "Create and manage the Council bodies and their meetings.",
-    icon: faDiagramProject,
   },
   {
     href: "/admin/admins",
     label: "Admins",
     description: "Manage the Council admin allowlist.",
-    icon: faUserShield,
   },
   {
     href: "/admin/settings",
     label: "Settings",
     description: "Membership Agreement versions, integrity, and activation.",
-    icon: faGear,
   },
   {
     href: "/admin/audit",
     label: "Audit log",
     description: "Review administrative actions taken in the console.",
-    icon: faClockRotateLeft,
   },
 ];
 
@@ -68,25 +47,15 @@ export default async function AdminPage() {
   return (
     <>
       <PageHero
-        tag="Admin"
         title="Administration"
-        lead="Manage members, billing, council bodies, admins, and the Membership Agreement."
+        lead="Members, candidacies, council bodies, admins and the Membership Agreement."
       />
-      <Section bordered={false}>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <Section>
+        <div className="console-list">
           {FEATURES.map((f) => (
-            <Link
-              key={f.href}
-              href={f.href}
-              className="card group transition-colors hover:border-indigo"
-            >
-              <FontAwesomeIcon
-                icon={f.icon}
-                className="text-2xl text-indigo"
-                aria-hidden="true"
-              />
-              <h3 className="mt-3 transition-colors group-hover:text-indigo">{f.label}</h3>
-              <p className="text-sm text-muted leading-relaxed">{f.description}</p>
+            <Link key={f.href} href={f.href} className="card">
+              <h2>{f.label}</h2>
+              <p className="text-muted">{f.description}</p>
             </Link>
           ))}
         </div>

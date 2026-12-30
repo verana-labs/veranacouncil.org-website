@@ -70,20 +70,20 @@ export default function MembershipAgreementCard({
             Awaiting {total - signed} of {total} signatures
           </span>
         ) : (
-          <span className="badge">Draft — pending incorporation</span>
+          <span className="badge">Draft, pending incorporation</span>
         )}
         {agreementVersion && <span className="text-xs text-muted">{agreementVersion}</span>}
       </div>
-      <h3 className="mt-2">Council Membership Agreement — {memberName}</h3>
+      <h3 className="mt-2">Council Membership Agreement: {memberName}</h3>
       <p className="text-sm text-muted mt-1 leading-relaxed">
         The binding instrument (validator duties, Code of Conduct, IP/licensing).
         It is executed by the organization&rsquo;s designated signers and the
-        Council&rsquo;s signatories — each signs individually.
+        Council&rsquo;s signatories. Each signs individually.
       </p>
 
       {!agreementVersion ? (
         <p className="text-sm text-muted mt-3">
-          No agreement is published yet — you&rsquo;ll be notified when it&rsquo;s
+          No agreement is published yet. You&rsquo;ll be notified when it&rsquo;s
           available to review.
         </p>
       ) : (
@@ -143,7 +143,7 @@ function SignatoryList({
                 href={`/account/agreement/${memberId}?s=${s.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs text-indigo hover:underline"
+                className="text-xs link"
               >
                 PDF ↓
               </a>
@@ -175,7 +175,7 @@ function SignBlock({
 
   if (state.ok) {
     onSigned();
-    return <p className="text-sm text-green-700 mt-4">Signed — thank you.</p>;
+    return <p className="text-sm text-green-700 mt-4">Signed. Thank you.</p>;
   }
 
   if (!signingEnabled) {
@@ -223,11 +223,11 @@ function SignBlock({
     <form action={formAction} className="mt-4 grid gap-3">
       <input type="hidden" name="signatoryId" value={signatory.id} />
       <div
-        className="agreement-prose max-h-[24rem] overflow-y-auto rounded border border-rule bg-surface p-4 text-sm"
+        className="agreement-prose max-h-[24rem] overflow-y-auto border border-rule bg-surface p-4 text-sm"
         dangerouslySetInnerHTML={{ __html: preview }}
       />
       <div className="form-field">
-        <label htmlFor={`signerName-${signatory.id}`}>Signatory — full name *</label>
+        <label htmlFor={`signerName-${signatory.id}`}>Signatory, full name *</label>
         <input
           id={`signerName-${signatory.id}`}
           name="signerName"
@@ -237,7 +237,7 @@ function SignBlock({
         />
       </div>
       <div className="form-field">
-        <label htmlFor={`signerTitle-${signatory.id}`}>Signatory — title / role</label>
+        <label htmlFor={`signerTitle-${signatory.id}`}>Signatory, title / role</label>
         <input
           id={`signerTitle-${signatory.id}`}
           name="signerTitle"
@@ -340,7 +340,7 @@ function DesignateBlock({
       </p>
       {orgPeople.length === 0 ? (
         <p className="text-sm text-muted">
-          No people on the access list yet — add representatives first.
+          No people on the access list yet. Add representatives first.
         </p>
       ) : (
         <ul className="grid gap-1">
@@ -354,7 +354,7 @@ function DesignateBlock({
                 />
                 <span className="text-ink">{p.name}</span>
                 <span className="text-xs text-muted">
-                  {p.email} · {p.role}
+                  {p.email}, {p.role}
                 </span>
               </label>
             </li>

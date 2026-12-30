@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.5.0](https://github.com/verana-labs/veranacouncil.org-website/compare/veranacouncil-website-v0.4.1...veranacouncil-website-v0.5.0) (2026-12-30)
+
+
+### Features
+
+* add the new design system, fonts and council table scenes ([591b0a3](https://github.com/verana-labs/veranacouncil.org-website/commit/591b0a3db0838ef1634e70e30b641af903cbc4d0))
+* carry the new design into the account and admin console ([43c2aa6](https://github.com/verana-labs/veranacouncil.org-website/commit/43c2aa6966185e7724a08854628d08e59e4050e2))
+* end the footer on the Verana wordmark ([1eeabc1](https://github.com/verana-labs/veranacouncil.org-website/commit/1eeabc17f972c4176e4a78e28d5b1f5911f39f8a))
+* redesign the Council website ([cdc61d7](https://github.com/verana-labs/veranacouncil.org-website/commit/cdc61d7267fc0b2a560668dda3d30dba64305ec7))
+* redesign the public pages ([eadf344](https://github.com/verana-labs/veranacouncil.org-website/commit/eadf344a8b8b59901167c0cfbcf9914209624eab))
+
+
+### Bug Fixes
+
+* **build:** survive extensionless Google Fonts URLs in next/font ([7897132](https://github.com/verana-labs/veranacouncil.org-website/commit/78971324983e93cb1e92e4376b437227cf148f78))
+* end the footer flush on the wordmark as on verana.io ([eaf556c](https://github.com/verana-labs/veranacouncil.org-website/commit/eaf556c2ae56c1061bc0f605c4a030faa48dbc86))
+* hide the footer apply link from members and keep focus in the phone menu ([b3d69a7](https://github.com/verana-labs/veranacouncil.org-website/commit/b3d69a783ae3502239ee7a3ab8ac4a9ee81e10e0))
+* keep the saved timezone and frequency in the schedule form ([07f75bb](https://github.com/verana-labs/veranacouncil.org-website/commit/07f75bb8ed99473bfa7635b84d5fd4d77ea4e5f0))
+* keep what applicants typed when the form is refused ([98b0c29](https://github.com/verana-labs/veranacouncil.org-website/commit/98b0c29f069e8124d3e53c23e156ae2145a98a4b))
+* land anchor links right on the section title ([2ec7a61](https://github.com/verana-labs/veranacouncil.org-website/commit/2ec7a612b67718b3291109171de2fbf102f0fb7a))
+* only redirect to paths on this site after sign-in ([0e05486](https://github.com/verana-labs/veranacouncil.org-website/commit/0e0548669d9d3e9009837fe4a2bb92be9f12632f))
+* open external links in a new tab and address the page review ([df99b38](https://github.com/verana-labs/veranacouncil.org-website/commit/df99b3838c1771597f8685fee03c96522ffc704e))
+* show an error when the contact form cannot reach the crm ([83c28ae](https://github.com/verana-labs/veranacouncil.org-website/commit/83c28aefe350275486ce8708e64da107be6f1c8c))
+* show the footer wordmark in full ([c97d103](https://github.com/verana-labs/veranacouncil.org-website/commit/c97d1033fee463a09ff259cf5f784a0ebd699f27))
+* update the 2060 OÜ address ([cd09eb3](https://github.com/verana-labs/veranacouncil.org-website/commit/cd09eb37ab7bc3518c5d20cb7492d0bf645add42))
+
 ## [0.4.1](https://github.com/verana-labs/veranacouncil.org-website/compare/veranacouncil-website-v0.4.0...veranacouncil-website-v0.4.1) (2026-10-31)
 
 
